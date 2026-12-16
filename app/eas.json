@@ -8,13 +8,13 @@
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "env": {
-        "EXPO_PUBLIC_FEED_BASE_URL": "https://raw.githubusercontent.com/YOUR_GITHUB_NAME/YOUR_REPO/main/feed"
+        "EXPO_PUBLIC_FEED_BASE_URL": "https://raw.githubusercontent.com/whitetiger47/steamsnag/main/feed"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_FEED_BASE_URL": "https://raw.githubusercontent.com/YOUR_GITHUB_NAME/YOUR_REPO/main/feed"
+        "EXPO_PUBLIC_FEED_BASE_URL": "https://raw.githubusercontent.com/whitetiger47/steamsnag/main/feed"
       }
     }
   }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "845664308385",
+    "project_id": "steamsnag-565de",
+    "storage_bucket": "steamsnag-565de.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:845664308385:android:9fb53d7527c769810b74e0",
+        "android_client_info": {
+          "package_name": "com.steamsnag.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyANf_MxQ5G1IKwKwodvb-RGD2gCtJnov_Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
