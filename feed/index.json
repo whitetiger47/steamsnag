@@ -1,0 +1,15 @@
+{
+  "updatedAt": "2026-12-16T07:39:12.201Z",
+  "regions": [
+    {
+      "id": "us",
+      "name": "United States",
+      "currency": "USD"
+    },
+    {
+      "id": "gb",
+      "name": "United Kingdom",
+      "currency": "GBP"
+    }
+  ]
+}

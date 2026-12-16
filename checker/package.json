@@ -1,0 +1,17 @@
+{
+  "name": "steamsnag-checker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finds paid games that are free to keep on Steam, Epic and GOG, updates the feed and sends push alerts.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node src/index.js",
+    "check:dry": "node src/index.js --dry-run"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.0.0"
+  }
+}

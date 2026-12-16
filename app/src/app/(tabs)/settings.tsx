@@ -1,0 +1,131 @@
+import Constants from 'expo-constants';
+import { useState, type ReactNode } from 'react';
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { CheckIcon, ChevronRight } from '@/components/icons';
+import { TAB_BAR_SPACE } from '@/components/tab-bar';
+import { Glass, H1, Label, tap, Toggle } from '@/components/ui';
+import { canUsePush, requestPermission } from '@/lib/notifications';
+import { useApp } from '@/lib/store';
+import { C, F, STORE_LONG_NAMES } from '@/lib/theme';
+import type { StoreId } from '@/lib/types';
+
+const STORES: StoreId[] = ['steam', 'epic', 'gog'];
+
+export default function SettingsScreen() {
+  const insets = useSafeAreaInsets();
+  const { settings, updateSettings, toggleStore, regions } = useApp();
+  const [pickRegion, setPickRegion] = useState(false);
+  const region = regions.find((r) => r.id === settings.region) ?? { id: settings.region, name: settings.region.toUpperCase(), currency: '' };
+
+  const toggleAlert = async (key: 'newGameAlerts' | 'endingSoonReminders') => {
+    const turningOn = !settings[key];
+    if (turningOn) await requestPermission();
+    updateSettings({ [key]: turningOn });
+  };
+
+  return (
+    <ScrollView
+      style={{ flex: 1, backgroundColor: C.ground }}
+      contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: TAB_BAR_SPACE + insets.bottom }}>
+      <H1>Settings</H1>
+
+      <Label style={styles.group}>Alerts</Label>
+      <Glass style={styles.card}>
+        <Row title="New free games" sub="The moment one drops" line>
+          <Toggle label="New free games" value={settings.newGameAlerts} onChange={() => toggleAlert('newGameAlerts')} />
+        </Row>
+        <Row title="Ending soon" sub="3 hours before an unclaimed offer ends">
+          <Toggle label="Ending soon" value={settings.endingSoonReminders} onChange={() => toggleAlert('endingSoonReminders')} />
+        </Row>
+      </Glass>
+      {!canUsePush ? <Text style={styles.hint}>New-game alerts need the installed SteamSnag app on Android, not Expo Go.</Text> : null}
+
+      <Label style={styles.group}>Stores to watch</Label>
+      <Glass style={styles.card}>
+        {STORES.map((s, i) => (
+          <Row
+            key={s}
+            title={STORE_LONG_NAMES[s]}
+            line={i < STORES.length - 1}
+            lead={
+              <View style={styles.mono}>
+                <Text style={styles.monoText}>{STORE_LONG_NAMES[s][0]}</Text>
+              </View>
+            }>
+            <Toggle label={STORE_LONG_NAMES[s]} value={settings.stores[s]} onChange={() => toggleStore(s)} />
+          </Row>
+        ))}
+      </Glass>
+
+      <Label style={styles.group}>Region</Label>
+      <Glass style={styles.card}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: pickRegion }}
+          onPress={() => {
+            tap();
+            setPickRegion((v) => !v);
+          }}>
+          <Row title={`${region.name}${region.currency ? ` · ${region.currency}` : ''}`} sub="Free offers can differ by country" line={pickRegion}>
+            <View style={{ transform: [{ rotate: pickRegion ? '90deg' : '0deg' }] }}>
+              <ChevronRight color={C.muted} />
+            </View>
+          </Row>
+        </Pressable>
+        {pickRegion
+          ? regions.map((r, i) => (
+              <Pressable
+                key={r.id}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: r.id === settings.region }}
+                onPress={() => {
+                  tap();
+                  updateSettings({ region: r.id });
+                  setPickRegion(false);
+                }}>
+                <Row title={`${r.name} · ${r.currency}`} line={i < regions.length - 1}>
+                  {r.id === settings.region ? <CheckIcon color={C.lime} /> : null}
+                </Row>
+              </Pressable>
+            ))
+          : null}
+      </Glass>
+
+      <Text style={styles.about}>SteamSnag {Constants.expoConfig?.version ?? '1.0'} · No account, no ads, no tracking</Text>
+      {Platform.OS !== 'web' ? (
+        <Text style={styles.aboutLink} onPress={() => Linking.openSettings()}>
+          Notification settings
+        </Text>
+      ) : null}
+    </ScrollView>
+  );
+}
+
+function Row({ title, sub, children, line, lead }: { title: string; sub?: string; children?: ReactNode; line?: boolean; lead?: ReactNode }) {
+  return (
+    <View style={[styles.row, line && styles.rowLine]}>
+      {lead}
+      <View style={{ flex: 1 }}>
+        <Text style={styles.rowTitle}>{title}</Text>
+        {sub ? <Text style={styles.rowSub}>{sub}</Text> : null}
+      </View>
+      {children}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  group: { marginTop: 22, marginBottom: 8, marginLeft: 4 },
+  card: { paddingHorizontal: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, minHeight: 56 },
+  rowLine: { borderBottomWidth: 1, borderBottomColor: C.divider },
+  rowTitle: { fontFamily: F.text, fontSize: 15, color: C.text },
+  rowSub: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 2 },
+  mono: { width: 32, height: 32, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
+  monoText: { fontFamily: F.display, fontSize: 13, color: C.text },
+  hint: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 8, marginHorizontal: 4, lineHeight: 17 },
+  about: { fontFamily: F.text, fontSize: 12, color: C.muted, textAlign: 'center', marginTop: 24 },
+  aboutLink: { fontFamily: F.textMedium, fontSize: 12, color: C.lime, textAlign: 'center', marginTop: 8, padding: 6 },
+});

@@ -1,0 +1,6 @@
+node_modules/
+.env
+.env*.local
+# Firebase keys stay on your machine and in GitHub secrets, never in the repo.
+service-account*.json
+*-firebase-adminsdk-*.json

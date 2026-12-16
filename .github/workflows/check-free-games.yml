@@ -1,0 +1,49 @@
+name: Check free games
+
+on:
+  schedule:
+    - cron: '*/30 * * * *' # every 30 minutes (GitHub may run it a few minutes late)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: check-free-games
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: checker/package-lock.json
+
+      - name: Install
+        working-directory: checker
+        run: npm ci --no-audit --no-fund
+
+      - name: Check stores and send alerts
+        working-directory: checker
+        env:
+          REGIONS: ${{ vars.REGIONS || 'us' }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node src/index.js
+
+      - name: Save the updated feed
+        run: |
+          if git diff --quiet -- feed && [ -z "$(git ls-files --others --exclude-standard feed)" ]; then
+            echo "Feed unchanged"
+            exit 0
+          fi
+          git config user.name "steamsnag-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add feed
+          git commit -m "Update free games feed"
+          git push

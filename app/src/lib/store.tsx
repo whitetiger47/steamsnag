@@ -1,0 +1,214 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
+
+import { loadFeed, loadRegions, type FeedResult } from './feed';
+import { scheduleReminders, syncTopics } from './notifications';
+import type { ClaimedGame, Feed, Game, RegionInfo, Settings, StoreId } from './types';
+
+const DEFAULT_SETTINGS: Settings = {
+  newGameAlerts: true,
+  endingSoonReminders: true,
+  stores: { steam: true, epic: true, gog: true },
+  region: 'us',
+};
+
+const K = { settings: 'settings', claimed: 'claimed', onboarded: 'onboarded' };
+
+type FeedStatus = 'loading' | 'ready' | 'error';
+
+type AppValue = {
+  ready: boolean;
+  onboarded: boolean;
+  finishOnboarding: () => void;
+  settings: Settings;
+  updateSettings: (patch: Partial<Settings>) => void;
+  toggleStore: (store: StoreId) => void;
+  regions: RegionInfo[];
+  feed: Feed | null;
+  feedSource: FeedResult['source'] | null;
+  feedStatus: FeedStatus;
+  refresh: () => Promise<void>;
+  live: Game[];
+  missed: Game[];
+  claimed: ClaimedGame[];
+  isClaimed: (id: string) => boolean;
+  setClaimed: (game: Game, claimed: boolean) => void;
+  findGame: (id: string) => Game | undefined;
+  stats: { yearCount: number; yearCents: number; currency: string; missedCount: number };
+};
+
+const Ctx = createContext<AppValue | null>(null);
+
+export function useApp() {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useApp must be inside AppProvider');
+  return v;
+}
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [onboarded, setOnboarded] = useState(false);
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [claimedMap, setClaimedMap] = useState<Record<string, ClaimedGame>>({});
+  const [regions, setRegions] = useState<RegionInfo[]>([]);
+  const [feed, setFeed] = useState<Feed | null>(null);
+  const [feedSource, setFeedSource] = useState<FeedResult['source'] | null>(null);
+  const [feedStatus, setFeedStatus] = useState<FeedStatus>('loading');
+  const [now, setNow] = useState(() => Date.now());
+
+  // Load what this phone saved last time.
+  useEffect(() => {
+    (async () => {
+      const [s, c, o] = await AsyncStorage.multiGet([K.settings, K.claimed, K.onboarded]);
+      if (s[1]) setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(s[1]) });
+      if (c[1]) setClaimedMap(JSON.parse(c[1]));
+      setOnboarded(o[1] === '1');
+      setReady(true);
+    })();
+  }, []);
+
+  useEffect(() => {
+    if (ready) AsyncStorage.setItem(K.settings, JSON.stringify(settings));
+  }, [ready, settings]);
+  useEffect(() => {
+    if (ready) AsyncStorage.setItem(K.claimed, JSON.stringify(claimedMap));
+  }, [ready, claimedMap]);
+
+  // Fetches the feed and region list; the caller applies the result.
+  const fetchAll = useCallback(async () => {
+    try {
+      const [result, regionList] = await Promise.all([loadFeed(settings.region), loadRegions()]);
+      return { result, regionList };
+    } catch {
+      return null;
+    }
+  }, [settings.region]);
+
+  const apply = useCallback((data: Awaited<ReturnType<typeof fetchAll>>) => {
+    if (data) {
+      setFeed(data.result.feed);
+      setFeedSource(data.result.source);
+      setRegions(data.regionList);
+      setFeedStatus('ready');
+    } else {
+      setFeedStatus((s) => (s === 'ready' ? s : 'error'));
+    }
+    setNow(Date.now());
+  }, []);
+
+  const refresh = useCallback(async () => apply(await fetchAll()), [apply, fetchAll]);
+
+  useEffect(() => {
+    if (!ready) return;
+    let cancelled = false;
+    fetchAll().then((data) => {
+      if (!cancelled) apply(data);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, fetchAll, apply]);
+
+  // Refresh when the app comes back to the foreground, and re-sort expired games every minute.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && refresh());
+    const t = setInterval(() => setNow(Date.now()), 60000);
+    return () => {
+      sub.remove();
+      clearInterval(t);
+    };
+  }, [refresh]);
+
+  const { live, missed } = useMemo(() => {
+    if (!feed) return { live: [], missed: [] };
+    const stillLive = (g: Game) => !g.endsAt || new Date(g.endsAt).getTime() > now;
+    const visible = (g: Game) => settings.stores[g.store] !== false;
+    const liveGames = feed.live.filter(stillLive).filter(visible);
+    const expired = feed.live.filter((g) => !stillLive(g)).map((g) => ({ ...g, endedAt: g.endsAt! }));
+    const missedGames = [...expired, ...feed.recent]
+      .filter(visible)
+      .filter((g) => !claimedMap[g.id])
+      .sort((a, b) => new Date(b.endedAt!).getTime() - new Date(a.endedAt!).getTime());
+    return { live: liveGames, missed: missedGames };
+  }, [feed, now, settings.stores, claimedMap]);
+
+  const claimed = useMemo(
+    () => Object.values(claimedMap).sort((a, b) => new Date(b.claimedAt).getTime() - new Date(a.claimedAt).getTime()),
+    [claimedMap]
+  );
+
+  const stats = useMemo(() => {
+    const year = new Date().getFullYear();
+    const thisYear = claimed.filter((g) => new Date(g.claimedAt).getFullYear() === year);
+    const currency = feed?.currency ?? 'USD';
+    return {
+      yearCount: thisYear.length,
+      yearCents: thisYear.filter((g) => g.currency === currency).reduce((sum, g) => sum + (g.originalCents || 0), 0),
+      currency,
+      missedCount: missed.length,
+    };
+  }, [claimed, feed, missed.length]);
+
+  const setClaimed = useCallback((game: Game, value: boolean) => {
+    setClaimedMap((m) => {
+      const next = { ...m };
+      if (value) next[game.id] = { ...game, claimedAt: new Date().toISOString() };
+      else delete next[game.id];
+      return next;
+    });
+  }, []);
+
+  const updateSettings = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), []);
+  const toggleStore = useCallback(
+    (store: StoreId) => setSettings((s) => ({ ...s, stores: { ...s.stores, [store]: !s.stores[store] } })),
+    []
+  );
+  const finishOnboarding = useCallback(() => {
+    setOnboarded(true);
+    AsyncStorage.setItem(K.onboarded, '1');
+  }, []);
+
+  const findGame = useCallback(
+    (id: string) => feed?.live.find((g) => g.id === id) ?? feed?.recent.find((g) => g.id === id) ?? claimedMap[id],
+    [feed, claimedMap]
+  );
+
+  // Push topics follow the settings.
+  useEffect(() => {
+    if (ready && onboarded) syncTopics(settings);
+  }, [ready, onboarded, settings]);
+
+  // Reminders cover live games not yet claimed.
+  const reminderKey = live.filter((g) => !claimedMap[g.id]).map((g) => g.id + g.endsAt).join('|');
+  useEffect(() => {
+    if (!ready || !onboarded) return;
+    scheduleReminders(
+      live.filter((g) => !claimedMap[g.id]),
+      settings.endingSoonReminders
+    ).catch((err) => console.warn('Reminders:', err.message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, onboarded, reminderKey, settings.endingSoonReminders]);
+
+  const value: AppValue = {
+    ready,
+    onboarded,
+    finishOnboarding,
+    settings,
+    updateSettings,
+    toggleStore,
+    regions,
+    feed,
+    feedSource,
+    feedStatus,
+    refresh,
+    live,
+    missed,
+    claimed,
+    isClaimed: (id) => !!claimedMap[id],
+    setClaimed,
+    findGame,
+    stats,
+  };
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

@@ -1,0 +1,124 @@
+# SteamSnag
+
+Get a push alert the moment a paid game on Steam, Epic or GOG becomes **free to keep**.
+No account, no ads, no tracking.
+
+```
+GitHub Actions (every 30 min)          Your phone
+┌──────────────────────────┐          ┌──────────────────────────┐
+│ checker/  (Node)         │  push    │ app/  (Expo, Android)    │
+│  • asks Steam, Epic, GOG │ ───────▶ │  • joins topics like     │
+│  • writes feed/us.json   │  (FCM    │    free-us-steam         │
+│  • alerts new games      │  topics) │  • reads feed/us.json    │
+└──────────────────────────┘          │  • "ending soon" reminder│
+                                      └──────────────────────────┘
+```
+
+| Folder | What it is |
+|---|---|
+| `checker/` | Node script that finds 100%-off games and sends alerts |
+| `feed/` | The checker's output: one JSON file per region, read by the app |
+| `.github/workflows/` | Runs the checker every 30 minutes and saves the feed |
+| `app/` | The Expo (React Native) app, "Obsidian glass" design |
+
+## Try it right now (no setup)
+
+```powershell
+cd app
+npm install
+npx expo start
+```
+
+Press `w` for the browser, or scan the QR code with **Expo Go** on your phone.
+With no feed configured, the app shows bundled sample games. Push alerts don't work in
+Expo Go or the browser; everything else does.
+
+Run the checker on your PC (it writes `feed/`, and only logs alerts without a Firebase key):
+
+```powershell
+cd checker
+npm install
+npm run check
+```
+
+## Going live
+
+You need a free **GitHub** account and a free **Firebase** project. About 20 minutes.
+
+### 1. Put the project on GitHub
+
+Create a repository (public is simplest: the app reads the feed from it), then push this folder to it.
+In the repository: **Settings → Actions → General → Workflow permissions → Read and write**.
+
+### 2. Create the Firebase project
+
+1. Go to the Firebase console and add a project (Analytics not needed).
+2. **Add app → Android**, package name `com.steamsnag.app`. Download `google-services.json`
+   and put it in `app/`. (It's client config, not a secret, so it can be committed.)
+3. **Project settings → Service accounts → Generate new private key.** This file *is* secret:
+   don't commit it.
+4. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**,
+   name `FIREBASE_SERVICE_ACCOUNT`, value: the whole contents of that key file.
+
+### 3. Point the app at your feed
+
+In `app/eas.json`, replace `YOUR_GITHUB_NAME/YOUR_REPO` in both places.
+For local runs, set the same URL instead:
+
+```powershell
+$env:EXPO_PUBLIC_FEED_BASE_URL = "https://raw.githubusercontent.com/YOUR_GITHUB_NAME/YOUR_REPO/main/feed"
+```
+
+### 4. Start the checker
+
+GitHub → **Actions → Check free games → Run workflow**. The first run saves today's
+free games without alerting (so you aren't flooded); after that, every new free game sends
+one alert. It then runs every 30 minutes by itself.
+
+More regions: add a repository **variable** `REGIONS` such as `us,gb,eu` (options in
+`checker/src/regions.js`). The app's region picker lists whatever the feed has.
+
+### 5. Install the real app on your Android phone
+
+```powershell
+cd app
+npx eas-cli@latest login
+npx eas-cli@latest build --profile preview --platform android
+```
+
+EAS builds an APK in the cloud and gives you a link to install it on your phone.
+Open SteamSnag, tap **Turn on alerts**, and you're subscribed.
+
+To test an alert without waiting for a real giveaway: in the Firebase console use
+**Messaging → New campaign → Notifications**, target the topic `free-us-steam`.
+
+## How it works
+
+**Finding free games** (`checker/src/stores/`)
+- **Steam:** store search filtered to free specials, keeping only 100%-off items. Each one's
+  details come from Steam's `appdetails` API, and the end time is read from the store page
+  ("Free to keep when you get it before…"), requested in UTC.
+- **Epic:** Epic's public free-games promotions feed, which includes exact end dates.
+- **GOG:** GOG's catalog filtered to games discounted to 0. GOG doesn't publish end times,
+  so these show "Limited time".
+
+**Alerts.** Each phone subscribes to one Firebase topic per store and region
+(`free-us-steam`, `free-us-epic`…), matching its settings. The checker sends one message per
+new game to that topic, so it needs no database and stores nothing about users.
+A game that drops out briefly and comes back within a day isn't alerted twice.
+
+**Ending-soon reminders** are scheduled on the phone itself, 3 hours before each unclaimed
+offer ends, and cancelled when you mark the game claimed.
+
+**Claimed games and settings** are stored only on the phone.
+
+## Development
+
+```powershell
+cd app
+npx tsc --noEmit         # typecheck
+npx expo lint            # lint
+node tools/make-icons.mjs  # redraw the app icons from the logo
+```
+
+The design canvas with every screen: https://claude.ai/artifact/3xkU9a96uV33SRprXixQ97
