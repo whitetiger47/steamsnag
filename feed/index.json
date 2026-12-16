@@ -1,10 +1,35 @@
 {
-  "updatedAt": "2026-12-16T10:11:30.948Z",
+  "updatedAt": "2026-12-16T14:52:22.718Z",
   "regions": [
     {
       "id": "us",
       "name": "United States",
       "currency": "USD"
+    },
+    {
+      "id": "gb",
+      "name": "United Kingdom",
+      "currency": "GBP"
+    },
+    {
+      "id": "eu",
+      "name": "Europe",
+      "currency": "EUR"
+    },
+    {
+      "id": "ca",
+      "name": "Canada",
+      "currency": "CAD"
+    },
+    {
+      "id": "au",
+      "name": "Australia",
+      "currency": "AUD"
+    },
+    {
+      "id": "in",
+      "name": "India",
+      "currency": "INR"
     }
   ]
 }

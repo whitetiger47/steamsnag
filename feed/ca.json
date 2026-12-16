@@ -1,0 +1,54 @@
+{
+  "region": "ca",
+  "regionName": "Canada",
+  "currency": "CAD",
+  "updatedAt": "2026-12-16T14:52:22.718Z",
+  "live": [
+    {
+      "id": "steam:844890",
+      "store": "steam",
+      "title": "World of Warships — Starter Pack: Ishizuchi",
+      "kind": "dlc",
+      "baseGame": "World of Warships",
+      "description": "Is this your first foray into the perilous waters of World of Warships? Start strong with a Premium battleship, a set of progression-boosting economic bonuses, and containers that can drop even more valuable resources.",
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/844890/c6b82804ac904eced60c18bbc650774f0839b6a8/header.jpg?t=1794565828",
+      "url": "https://store.steampowered.com/app/844890/",
+      "originalPrice": "CDN$ 33.88",
+      "originalCents": 3388,
+      "currency": "CAD",
+      "endsAt": "2026-12-25T18:00:00.000Z",
+      "firstSeen": "2026-12-16T14:52:22.718Z"
+    },
+    {
+      "id": "steam:3896600",
+      "store": "steam",
+      "title": "Edge of Memories - Legacy Costume Pack",
+      "kind": "dlc",
+      "baseGame": "Edge of Memories",
+      "description": "Feeling nostalgic for your adventures on the Astryan continent? Return Ysoris and your faithful Nekaroo to their Edge of Eternity appearances!",
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3896600/c642f064adfd68ef6fdd21b176738aed9329a4df/header.jpg?t=1796288552",
+      "url": "https://store.steampowered.com/app/3896600/",
+      "originalPrice": "CDN$ 3.79",
+      "originalCents": 379,
+      "currency": "CAD",
+      "endsAt": "2026-12-17T09:00:00.000Z",
+      "firstSeen": "2026-12-16T14:52:22.718Z"
+    },
+    {
+      "id": "epic:641526672f1141f68b0c0d2ae293e523",
+      "store": "epic",
+      "title": "Skull and Bones Deluxe Edition",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://cdn1.epicgames.com/offer/0c05e0889c3e42a4be1d81077d6e653a/EGST_Edition_Thumbnail_1920X1080_1920x1080-2d37d0c820514baa97ee137291b9b4c9",
+      "url": "https://store.epicgames.com/p/skull-and-bones--deluxe-edition",
+      "originalPrice": null,
+      "originalCents": 0,
+      "currency": "CAD",
+      "endsAt": "2026-12-17T16:00:00.000Z",
+      "firstSeen": "2026-12-16T14:52:22.718Z"
+    }
+  ],
+  "recent": []
+}
