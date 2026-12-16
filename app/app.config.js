@@ -61,6 +61,8 @@ module.exports = {
       // https://raw.githubusercontent.com/YOUR_GITHUB_NAME/YOUR_REPO/main/feed
       // Leave empty to use the bundled sample games.
       feedBaseUrl: process.env.EXPO_PUBLIC_FEED_BASE_URL ?? '',
+      eas: { projectId: 'a06e4f86-4722-4e4b-9486-7ab4a380598e' },
     },
+    owner: 'smitthakkar123',
   },
 };
