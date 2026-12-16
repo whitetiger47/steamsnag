@@ -75,8 +75,8 @@ GitHub → **Actions → Check free games → Run workflow**. The first run save
 free games without alerting (so you aren't flooded); after that, every new free game sends
 one alert. It then runs every 30 minutes by itself.
 
-More regions: add a repository **variable** `REGIONS` such as `us,gb,eu` (options in
-`checker/src/regions.js`). The app's region picker lists whatever the feed has.
+All six regions in `checker/src/regions.js` are checked by default. To check fewer, add a repository
+**variable** `REGIONS` such as `us,gb,eu`. The app asks for a region during setup.
 
 ### 5. Install the real app on your Android phone
 

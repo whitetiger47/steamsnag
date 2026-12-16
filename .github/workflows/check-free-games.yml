@@ -32,7 +32,7 @@ jobs:
       - name: Check stores and send alerts
         working-directory: checker
         env:
-          REGIONS: ${{ vars.REGIONS || 'us' }}
+          REGIONS: ${{ vars.REGIONS || 'us,gb,eu,ca,au,in' }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: node src/index.js
 

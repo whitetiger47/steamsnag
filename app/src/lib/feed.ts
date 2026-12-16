@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
 
 import sample from '@/data/sample-feed.json';
+import { ALL_REGIONS } from './region';
 import type { Feed, RegionInfo } from './types';
 
 // Where the checker publishes its feed, e.g.
@@ -10,7 +11,6 @@ export const FEED_BASE_URL: string = (Constants.expoConfig?.extra?.feedBaseUrl a
 
 export const usingSampleFeed = !FEED_BASE_URL;
 
-const DEFAULT_REGIONS: RegionInfo[] = [{ id: 'us', name: 'United States', currency: 'USD' }];
 const cacheKey = (region: string) => `feed-cache:${region}`;
 
 export type FeedResult = { feed: Feed; source: 'network' | 'cache' | 'sample' };
@@ -31,13 +31,13 @@ export async function loadFeed(region: string): Promise<FeedResult> {
 }
 
 export async function loadRegions(): Promise<RegionInfo[]> {
-  if (usingSampleFeed) return DEFAULT_REGIONS;
+  if (usingSampleFeed) return ALL_REGIONS;
   try {
     const res = await fetch(`${FEED_BASE_URL}/index.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = (await res.json()) as { regions: RegionInfo[] };
-    return json.regions?.length ? json.regions : DEFAULT_REGIONS;
+    return json.regions?.length ? json.regions : ALL_REGIONS;
   } catch {
-    return DEFAULT_REGIONS;
+    return ALL_REGIONS;
   }
 }
