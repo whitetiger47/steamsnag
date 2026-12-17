@@ -2,7 +2,7 @@
   "region": "in",
   "regionName": "India",
   "currency": "INR",
-  "updatedAt": "2026-12-17T14:32:59.180Z",
+  "updatedAt": "2026-12-17T19:28:24.565Z",
   "live": [
     {
       "id": "steam:844890",
@@ -20,6 +20,53 @@
       "firstSeen": "2026-12-16T14:52:22.718Z"
     },
     {
+      "id": "steam:222621",
+      "store": "steam",
+      "title": "The Holiday Express",
+      "kind": "dlc",
+      "baseGame": "Train Simulator Classic",
+      "description": "PLEASE NOTE: Train Simulator is not required to play this game.All Aboard the Holiday Express!‘Twas the night before Christmas, when all through the houseNot a creature was stirring, not even a mouse;The stockings were hung by the chimney with careA train shot by as fast as a hare!Get yourself the Richie Rails 'Electric' Holiday Express.",
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/222621/header.jpg?t=1796406978",
+      "url": "https://store.steampowered.com/app/222621/",
+      "originalPrice": "₹ 319",
+      "originalCents": 31900,
+      "currency": "INR",
+      "endsAt": "2027-01-04T18:00:00.000Z",
+      "firstSeen": "2026-12-17T19:28:24.565Z"
+    },
+    {
+      "id": "steam:4680240",
+      "store": "steam",
+      "title": "Train Sim World® 7: Metrolink Holiday Train Pack",
+      "kind": "dlc",
+      "baseGame": "Train Sim World® 7 ",
+      "description": "Light up LA and delight passengers during the holidays with additional services and Scenarios along the San Bernardino Line in Train Sim World®. Climb aboard Metrolink’s F125, all adorned with festive lights to bring holiday spirit through California.",
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4680240/e932b5f635618128a67cc28aeb85d054eadf0ed4/header.jpg?t=1797532564",
+      "url": "https://store.steampowered.com/app/4680240/",
+      "originalPrice": "₹ 309",
+      "originalCents": 30900,
+      "currency": "INR",
+      "endsAt": "2027-01-04T18:00:00.000Z",
+      "firstSeen": "2026-12-17T19:28:24.565Z"
+    },
+    {
+      "id": "epic:b5d4165634b946f2a40e5162a7b6288f",
+      "store": "epic",
+      "title": "My Time at Sandrock",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://cdn1.epicgames.com/offer/e65d8864e0e84d6eb7fe228b2041c15f/EGS_MyTimeatSandrock_PatheaGames_S1_2560x1440-12c91c4639a51adc5d9064f72a35efe5",
+      "url": "https://store.epicgames.com/p/my-time-at-sandrock",
+      "originalPrice": null,
+      "originalCents": 0,
+      "currency": "INR",
+      "endsAt": "2026-12-18T16:00:00.000Z",
+      "firstSeen": "2026-12-17T19:28:24.565Z"
+    }
+  ],
+  "recent": [
+    {
       "id": "epic:641526672f1141f68b0c0d2ae293e523",
       "store": "epic",
       "title": "Skull and Bones Deluxe Edition",
@@ -32,10 +79,9 @@
       "originalCents": 0,
       "currency": "INR",
       "endsAt": "2026-12-17T16:00:00.000Z",
-      "firstSeen": "2026-12-16T14:52:22.718Z"
-    }
-  ],
-  "recent": [
+      "firstSeen": "2026-12-16T14:52:22.718Z",
+      "endedAt": "2026-12-17T16:00:00.000Z"
+    },
     {
       "id": "steam:3896600",
       "store": "steam",
