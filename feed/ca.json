@@ -2,7 +2,7 @@
   "region": "ca",
   "regionName": "Canada",
   "currency": "CAD",
-  "updatedAt": "2026-12-19T01:51:08.634Z",
+  "updatedAt": "2026-12-19T17:45:35.072Z",
   "live": [
     {
       "id": "steam:844890",
@@ -80,6 +80,23 @@
       "firstSeen": "2026-12-18T19:23:15.015Z"
     },
     {
+      "id": "epic:72467132b3e742c79481a79eaf6c9acc",
+      "store": "epic",
+      "title": "1000xRESIST",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://cdn1.epicgames.com/spt-assets/5c9efe4c33014823b7975b59edc59d5d/1000xresist-1igwe.jpg",
+      "url": "https://store.epicgames.com/p/1000xresist-fd0537",
+      "originalPrice": null,
+      "originalCents": 0,
+      "currency": "CAD",
+      "endsAt": "2026-12-20T16:00:00.000Z",
+      "firstSeen": "2026-12-19T17:45:35.072Z"
+    }
+  ],
+  "recent": [
+    {
       "id": "epic:7b086ec5e2da42aa95a0197c4bea79e2",
       "store": "epic",
       "title": "PlateUp!",
@@ -92,10 +109,9 @@
       "originalCents": 0,
       "currency": "CAD",
       "endsAt": "2026-12-19T16:00:00.000Z",
-      "firstSeen": "2026-12-18T19:23:15.015Z"
-    }
-  ],
-  "recent": [
+      "firstSeen": "2026-12-18T19:23:15.015Z",
+      "endedAt": "2026-12-19T16:00:00.000Z"
+    },
     {
       "id": "epic:b5d4165634b946f2a40e5162a7b6288f",
       "store": "epic",
