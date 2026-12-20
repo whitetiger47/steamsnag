@@ -2,7 +2,7 @@
   "region": "in",
   "regionName": "India",
   "currency": "INR",
-  "updatedAt": "2026-12-19T20:43:38.070Z",
+  "updatedAt": "2026-12-20T19:04:46.373Z",
   "live": [
     {
       "id": "steam:844890",
@@ -50,6 +50,23 @@
       "firstSeen": "2026-12-17T19:28:24.565Z"
     },
     {
+      "id": "epic:81a75596086e4f83892d91474be74590",
+      "store": "epic",
+      "title": "Graveyard Keeper",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://cdn1.epicgames.com/spt-assets/63b9c2996a694b0f8e0d5c6809437352/graveyard-keeper-1edcw.png",
+      "url": "https://store.epicgames.com/p/graveyard-keeper-fa5116",
+      "originalPrice": null,
+      "originalCents": 0,
+      "currency": "INR",
+      "endsAt": "2026-12-21T16:00:00.000Z",
+      "firstSeen": "2026-12-20T19:04:46.373Z"
+    }
+  ],
+  "recent": [
+    {
       "id": "steam:5711280",
       "store": "steam",
       "title": "Vampire Party",
@@ -62,7 +79,8 @@
       "originalCents": 7200,
       "currency": "INR",
       "endsAt": "2026-12-20T16:00:00.000Z",
-      "firstSeen": "2026-12-18T19:23:15.015Z"
+      "firstSeen": "2026-12-18T19:23:15.015Z",
+      "endedAt": "2026-12-20T16:00:00.000Z"
     },
     {
       "id": "epic:72467132b3e742c79481a79eaf6c9acc",
@@ -77,10 +95,9 @@
       "originalCents": 0,
       "currency": "INR",
       "endsAt": "2026-12-20T16:00:00.000Z",
-      "firstSeen": "2026-12-19T17:45:35.072Z"
-    }
-  ],
-  "recent": [
+      "firstSeen": "2026-12-19T17:45:35.072Z",
+      "endedAt": "2026-12-20T16:00:00.000Z"
+    },
     {
       "id": "steam:2828470",
       "store": "steam",

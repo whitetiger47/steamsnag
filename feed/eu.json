@@ -2,7 +2,7 @@
   "region": "eu",
   "regionName": "Europe",
   "currency": "EUR",
-  "updatedAt": "2026-12-19T20:43:38.070Z",
+  "updatedAt": "2026-12-20T19:04:46.373Z",
   "live": [
     {
       "id": "steam:844890",
@@ -48,7 +48,9 @@
       "currency": "EUR",
       "endsAt": "2027-01-04T18:00:00.000Z",
       "firstSeen": "2026-12-17T19:28:24.565Z"
-    },
+    }
+  ],
+  "recent": [
     {
       "id": "steam:5711280",
       "store": "steam",
@@ -62,7 +64,8 @@
       "originalCents": 169,
       "currency": "EUR",
       "endsAt": "2026-12-20T16:00:00.000Z",
-      "firstSeen": "2026-12-18T19:23:15.015Z"
+      "firstSeen": "2026-12-18T19:23:15.015Z",
+      "endedAt": "2026-12-20T16:00:00.000Z"
     },
     {
       "id": "epic:72467132b3e742c79481a79eaf6c9acc",
@@ -77,10 +80,9 @@
       "originalCents": 0,
       "currency": "EUR",
       "endsAt": "2026-12-20T16:00:00.000Z",
-      "firstSeen": "2026-12-19T17:45:35.072Z"
-    }
-  ],
-  "recent": [
+      "firstSeen": "2026-12-19T17:45:35.072Z",
+      "endedAt": "2026-12-20T16:00:00.000Z"
+    },
     {
       "id": "steam:2828470",
       "store": "steam",
