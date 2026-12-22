@@ -98,24 +98,29 @@ export const SnagMark = ({ size = 18, color = '#0E1503' }: { size?: number; colo
   </Svg>
 );
 
-// The SteamSnag app mark: a glossy lime tile with a "snag" arrow dropping into a tray.
+// The SteamSnag app mark: a glossy lime "S" that ends in a barbed hook.
+// The PNG icons use the same shape; see tools/make-icons.mjs.
 export function Logo({ size = 56 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48">
       <Defs>
-        <LinearGradient id="logoFill" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#DBFF8A" />
-          <Stop offset="1" stopColor="#A9DC3C" />
+        <LinearGradient id="logoFill" gradientUnits="userSpaceOnUse" x1={0} y1={5} x2={0} y2={43}>
+          <Stop offset="0" stopColor="#EAFFB5" />
+          <Stop offset="1" stopColor="#A3DB32" />
         </LinearGradient>
       </Defs>
-      <Rect width={48} height={48} rx={14} fill="url(#logoFill)" />
-      <Rect x={1} y={1} width={46} height={23} rx={13} fill="#FFFFFF" opacity={0.18} />
       <Path
-        d="M24 12v15M17.5 21l6.5 6.5 6.5-6.5M14 31v4.5h20V31"
+        d="M31.27 12.84A7.2 7.2 0 1 0 24.5 22.5A9 9 0 1 1 15.5 31.5"
         fill="none"
-        stroke="#0E1503"
-        strokeWidth={3.4}
+        stroke="url(#logoFill)"
+        strokeWidth={5.3}
         strokeLinecap="round"
+      />
+      <Path
+        d="M14.9 24.4L21.6 32H14.7Z"
+        fill="url(#logoFill)"
+        stroke="url(#logoFill)"
+        strokeWidth={1.2}
         strokeLinejoin="round"
       />
     </Svg>
