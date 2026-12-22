@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GameArt, openStore, shareGame } from '@/components/game';
@@ -13,11 +13,20 @@ import { ago, endLabel, pad2, parts, URGENT_MS, useNow } from '@/lib/time';
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { findGame, isClaimed, setClaimed } = useApp();
+  const { feedStatus, findGame, isClaimed, setClaimed } = useApp();
   const now = useNow(1000);
   const game = findGame(id);
 
   const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+  // Opened from a widget or alert before the games have loaded.
+  if (!game && feedStatus === 'loading') {
+    return (
+      <View style={[styles.missing, { paddingTop: insets.top + 80 }]}>
+        <ActivityIndicator color={C.lime} />
+      </View>
+    );
+  }
 
   if (!game) {
     return (

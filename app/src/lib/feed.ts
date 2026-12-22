@@ -30,6 +30,12 @@ async function getJson<T>(file: string): Promise<T> {
   }
 }
 
+/** The feed saved on this phone by the last successful load. */
+export async function cachedFeed(region: string): Promise<Feed | null> {
+  const cached = await AsyncStorage.getItem(cacheKey(region));
+  return cached ? (JSON.parse(cached) as Feed) : null;
+}
+
 export async function loadFeed(region: string): Promise<FeedResult> {
   if (usingSampleFeed) return { feed: sample as Feed, source: 'sample' };
   try {
@@ -37,8 +43,8 @@ export async function loadFeed(region: string): Promise<FeedResult> {
     await AsyncStorage.setItem(cacheKey(region), JSON.stringify(feed));
     return { feed, source: 'network' };
   } catch (err) {
-    const cached = await AsyncStorage.getItem(cacheKey(region));
-    if (cached) return { feed: JSON.parse(cached) as Feed, source: 'cache' };
+    const cached = await cachedFeed(region);
+    if (cached) return { feed: cached, source: 'cache' };
     throw err;
   }
 }

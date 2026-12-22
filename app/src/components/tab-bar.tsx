@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import type { TabListProps, TabTriggerSlotProps } from 'expo-router/ui';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps, ComponentRef, ReactNode, RefObject } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -32,7 +32,7 @@ export function TabButton({ isFocused, label, icon, onPress, ref, ...rest }: But
 }
 
 // The floating glass bar from the design. Used as <TabList asChild><GlassBar>…triggers…</GlassBar></TabList>.
-export function GlassBar({ children, style, ...rest }: TabListProps) {
+export function GlassBar({ children, style, blurTarget, ...rest }: TabListProps & { blurTarget: RefObject<ComponentRef<typeof View> | null> }) {
   const insets = useSafeAreaInsets();
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: Math.max(insets.bottom, 12) + 10 }]}>
@@ -40,7 +40,8 @@ export function GlassBar({ children, style, ...rest }: TabListProps) {
         <BlurView
           intensity={40}
           tint="dark"
-          experimentalBlurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
+          blurTarget={blurTarget}
+          blurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : undefined}
           style={StyleSheet.absoluteFill}
         />
         <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(21,23,28,0.78)' }]} />

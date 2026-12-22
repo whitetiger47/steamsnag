@@ -35,6 +35,7 @@ module.exports = {
     },
     plugins: [
       'expo-router',
+      './plugins/with-fresh-links',
       [
         'expo-splash-screen',
         {
@@ -49,6 +50,44 @@ module.exports = {
           icon: './assets/images/notification-icon.png',
           color: '#C8F560',
           defaultChannel: 'free-games',
+        },
+      ],
+      [
+        'react-native-android-widget',
+        {
+          fonts: [
+            './node_modules/@expo-google-fonts/sora/600SemiBold/Sora_600SemiBold.ttf',
+            './node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf',
+            './node_modules/@expo-google-fonts/inter/500Medium/Inter_500Medium.ttf',
+            './node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf',
+          ],
+          // The names must match WIDGETS in src/widgets/list.ts.
+          widgets: [
+            {
+              name: 'EndingSoon',
+              label: 'Ending soon',
+              description: 'The free game that runs out first',
+              previewImage: './assets/widgets/ending-soon.png',
+              minWidth: '150dp',
+              minHeight: '80dp',
+              targetCellWidth: 3,
+              targetCellHeight: 2,
+              resizeMode: 'horizontal|vertical',
+              updatePeriodMillis: 60 * 60 * 1000,
+            },
+            {
+              name: 'FreeNow',
+              label: 'Free right now',
+              description: "Covers of the free games you haven't claimed",
+              previewImage: './assets/widgets/free-now.png',
+              minWidth: '180dp',
+              minHeight: '110dp',
+              targetCellWidth: 4,
+              targetCellHeight: 2,
+              resizeMode: 'horizontal|vertical',
+              updatePeriodMillis: 60 * 60 * 1000,
+            },
+          ],
         },
       ],
     ],

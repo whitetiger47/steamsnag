@@ -10,6 +10,7 @@ import { canUsePush, requestPermission } from '@/lib/notifications';
 import { useApp } from '@/lib/store';
 import { C, F, STORE_LONG_NAMES, TEMPORARY } from '@/lib/theme';
 import type { StoreId } from '@/lib/types';
+import { addWidget, canAddWidgets, WIDGETS } from '@/widgets';
 
 const STORES: StoreId[] = ['steam', 'epic', 'gog'];
 
@@ -17,6 +18,7 @@ export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
   const { settings, updateSettings, toggleStore, toggleTemporary, regions } = useApp();
   const [pickRegion, setPickRegion] = useState(false);
+  const [cantAdd, setCantAdd] = useState(false);
   const region = regions.find((r) => r.id === settings.region) ?? { id: settings.region, name: settings.region.toUpperCase(), currency: '' };
 
   const toggleAlert = async (key: 'newGameAlerts' | 'endingSoonReminders') => {
@@ -68,6 +70,34 @@ export default function SettingsScreen() {
         ))}
       </Glass>
       <Text style={styles.hint}>These aren&apos;t yours to keep, so they stay in their own section and never count as savings.</Text>
+
+      {canAddWidgets ? (
+        <>
+          <Label style={styles.group}>Home screen widgets</Label>
+          <Glass style={styles.card}>
+            {WIDGETS.map((w, i) => (
+              <Row key={w.name} title={w.title} sub={w.sub} line={i < WIDGETS.length - 1}>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Add the ${w.title} widget`}
+                  hitSlop={8}
+                  onPress={async () => {
+                    tap();
+                    setCantAdd(!(await addWidget(w.name)));
+                  }}
+                  style={({ pressed }) => [styles.add, pressed && { opacity: 0.7 }]}>
+                  <Text style={styles.addText}>Add</Text>
+                </Pressable>
+              </Row>
+            ))}
+          </Glass>
+          <Text style={styles.hint}>
+            {cantAdd
+              ? "Your home screen can't add widgets from here. Hold an empty spot on it, choose Widgets, then SteamSnag."
+              : 'They refresh about once an hour. Resize one to fit more games.'}
+          </Text>
+        </>
+      ) : null}
 
       <Label style={styles.group}>Region</Label>
       <Glass style={styles.card}>
@@ -135,6 +165,8 @@ const styles = StyleSheet.create({
   rowSub: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 2 },
   mono: { width: 32, height: 32, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },
   monoText: { fontFamily: F.display, fontSize: 13, color: C.text },
+  add: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 999, backgroundColor: C.limeTint, borderWidth: 1, borderColor: C.limeBorder },
+  addText: { fontFamily: F.textSemi, fontSize: 13, color: C.lime },
   hint: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 8, marginHorizontal: 4, lineHeight: 17 },
   about: { fontFamily: F.text, fontSize: 12, color: C.muted, textAlign: 'center', marginTop: 24 },
   aboutLink: { fontFamily: F.textMedium, fontSize: 12, color: C.lime, textAlign: 'center', marginTop: 8, padding: 6 },

@@ -11,6 +11,8 @@ import { Chip, Wordmark } from './ui';
 
 export const CARD_ASPECT = 4 / 5;
 const COVERS = 4;
+const COVER_GAP = 8;
+const SAVED_PADDING = 24;
 type CardRef = Ref<ComponentRef<typeof View>>;
 
 // These cards are saved as pictures, so they use React Native's own Image (expo-image's
@@ -50,6 +52,10 @@ export function SavedCard({ ref, width, savings, currency, period }: { ref: Card
   const { games, cents, unpriced } = savings;
   // Priciest first, so the covers people recognise come up.
   const covers = [...games].sort((a, b) => b.originalCents - a.originalCents).slice(0, COVERS);
+  // Exact sizes: Android collapses covers sized with a percentage plus aspectRatio.
+  const room = width - SAVED_PADDING * 2;
+  const coverWidth = covers.length === 1 ? room : (room - COVER_GAP) / 2;
+  const coverSize = { width: coverWidth, height: (coverWidth * 215) / 460, borderRadius: 10 };
   const count = `${games.length} ${games.length === 1 ? 'game' : 'games'}`;
   return (
     <Card ref={ref} width={width}>
@@ -61,7 +67,7 @@ export function SavedCard({ ref, width, savings, currency, period }: { ref: Card
         <Text style={styles.lead}>{cents ? `of games for free ${period}` : `for free ${period}`}</Text>
         <View style={styles.covers}>
           {covers.map((g) => (
-            <CardArt key={g.id} game={g} style={covers.length === 1 ? styles.coverWide : styles.cover} />
+            <CardArt key={g.id} game={g} style={coverSize} />
           ))}
         </View>
         {cents ? (
@@ -109,12 +115,10 @@ export function DropCard({ ref, width, game, now }: { ref: CardRef; width: numbe
 const styles = StyleSheet.create({
   brand: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingBottom: 18 },
   brandNote: { fontFamily: F.text, fontSize: 11, color: C.muted, marginTop: 1 },
-  savedBody: { flex: 1, paddingHorizontal: 24, paddingTop: 26 },
+  savedBody: { flex: 1, paddingHorizontal: SAVED_PADDING, paddingTop: 26 },
   lead: { fontFamily: F.displayMedium, fontSize: 17, color: C.text },
   amount: { fontFamily: F.display, color: C.lime, letterSpacing: -3 },
-  covers: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 18 },
-  cover: { flexGrow: 1, flexBasis: '45%', aspectRatio: 2.14, borderRadius: 10 },
-  coverWide: { flex: 1, aspectRatio: 2.14, borderRadius: 12 },
+  covers: { flexDirection: 'row', flexWrap: 'wrap', gap: COVER_GAP, marginTop: 18 },
   count: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 10 },
   dropBody: { flex: 1, paddingHorizontal: 20, paddingTop: 16 },
   dropTitle: { fontFamily: F.display, fontSize: 22, lineHeight: 27, letterSpacing: -0.5, color: C.text, marginTop: 10 },

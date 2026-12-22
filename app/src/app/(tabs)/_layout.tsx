@@ -1,5 +1,8 @@
+import { BlurTargetView } from 'expo-blur';
 import { Redirect } from 'expo-router';
 import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
+import { useRef, type ComponentRef } from 'react';
+import type { View } from 'react-native';
 
 import { GiftIcon, GridIcon, SlidersIcon } from '@/components/icons';
 import { GlassBar, TabButton } from '@/components/tab-bar';
@@ -8,12 +11,16 @@ import { C } from '@/lib/theme';
 
 export default function TabsLayout() {
   const { onboarded } = useApp();
+  const screen = useRef<ComponentRef<typeof View>>(null);
   if (!onboarded) return <Redirect href="/welcome" />;
   return (
     <Tabs style={{ flex: 1, backgroundColor: C.ground }}>
-      <TabSlot style={{ flex: 1 }} />
+      {/* What the glass bar blurs on Android. */}
+      <BlurTargetView ref={screen} style={{ flex: 1, backgroundColor: C.ground }}>
+        <TabSlot style={{ flex: 1 }} />
+      </BlurTargetView>
       <TabList asChild>
-        <GlassBar>
+        <GlassBar blurTarget={screen}>
           <TabTrigger name="index" href="/" asChild>
             <TabButton label="Free" icon={(c) => <GiftIcon color={c} />} />
           </TabTrigger>

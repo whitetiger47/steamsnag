@@ -1,0 +1,40 @@
+diff --git a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
+index a68fef1..f82d02d 100644
+--- a/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
++++ b/node_modules/react-native-android-widget/android/src/main/java/com/reactnativeandroidwidget/RNWidget.java
+@@ -209,7 +209,35 @@ public class RNWidget {
+         widgetView.addView(R.id.rn_widget_clickable_container, clickableRemoteView);
+     }
+ 
++    // Android 17 blocks opening the app from the click broadcast, so let the launcher start it directly.
++    private PendingIntent createActivityIntent(ClickableView clickableView) {
++        if (clickableView == null || clickableView.getClickAction() == null) return null;
++
++        Intent intent = null;
++        if ("OPEN_APP".equals(clickableView.getClickAction())) {
++            intent = appContext.getPackageManager().getLaunchIntentForPackage(appContext.getPackageName());
++        } else if ("OPEN_URI".equals(clickableView.getClickAction())) {
++            String uri = clickableView.getClickActionData().getString("uri");
++            if (uri == null) return null;
++            intent = new Intent(Intent.ACTION_VIEW, Uri.parse(uri)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
++            Intent ownIntent = new Intent(intent).setPackage(appContext.getPackageName());
++            if (ownIntent.resolveActivity(appContext.getPackageManager()) != null) {
++                intent = ownIntent;
++            }
++        }
++        if (intent == null) return null;
++
++        // The request code keeps these apart from other pending intents that open the app.
++        return PendingIntent.getActivity(appContext, 7301, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
++    }
++
+     private void registerClickTask(int id, int clickableIndex, ClickableView clickableView, RemoteViews widgetView, Integer button, Rect padding) {
++        PendingIntent activityIntent = createActivityIntent(clickableView);
++        if (activityIntent != null) {
++            widgetView.setOnClickPendingIntent(button, activityIntent);
++            return;
++        }
++
+         Intent intent = new Intent(appContext.getPackageName() + ".WIDGET_CLICK");
+         intent.setComponent(new ComponentName(appContext, RNWidgetUtil.getWidgetProviderClassName(appContext, widgetName)));
+         // PendingIntent matching ignores extras, so use stable data to distinguish each clickable

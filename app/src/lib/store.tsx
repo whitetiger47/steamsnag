@@ -3,18 +3,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { AppState } from 'react-native';
 
 import { loadFeed, loadRegions, type FeedResult } from './feed';
+import { DEFAULT_SETTINGS, isLive, isWatched, liveGames, STORAGE_KEYS } from './live';
 import { scheduleReminders, syncTopics } from './notifications';
+import { updateWidgets } from '@/widgets';
 import type { ClaimedGame, Feed, Game, RegionInfo, Settings, StoreId, TemporaryId } from './types';
-
-const DEFAULT_SETTINGS: Settings = {
-  newGameAlerts: true,
-  endingSoonReminders: true,
-  stores: { steam: true, epic: true, gog: true },
-  temporary: { steam: false, gamepass: false },
-  region: 'us',
-};
-
-const K = { settings: 'settings', claimed: 'claimed', onboarded: 'onboarded' };
 
 /** `unpriced` games are counted, but have no price in the current currency to add up. */
 export type Savings = { games: ClaimedGame[]; cents: number; unpriced: number };
@@ -84,7 +76,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Load what this phone saved last time.
   useEffect(() => {
     (async () => {
-      const [s, c, o] = await AsyncStorage.multiGet([K.settings, K.claimed, K.onboarded]);
+      const [s, c, o] = await AsyncStorage.multiGet([STORAGE_KEYS.settings, STORAGE_KEYS.claimed, STORAGE_KEYS.onboarded]);
       if (s[1]) setSettings({ ...DEFAULT_SETTINGS, ...JSON.parse(s[1]) });
       if (c[1]) setClaimedMap(JSON.parse(c[1]));
       setOnboarded(o[1] === '1');
@@ -93,10 +85,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (ready) AsyncStorage.setItem(K.settings, JSON.stringify(settings));
+    if (ready) AsyncStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
   }, [ready, settings]);
   useEffect(() => {
-    if (ready) AsyncStorage.setItem(K.claimed, JSON.stringify(claimedMap));
+    if (ready) AsyncStorage.setItem(STORAGE_KEYS.claimed, JSON.stringify(claimedMap));
   }, [ready, claimedMap]);
 
   // Fetches the feed and region list; the caller applies the result.
@@ -147,16 +139,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const { live, missed } = useMemo(() => {
     if (!feed) return { live: [], missed: [] };
-    const stillLive = (g: Game) => !g.endsAt || new Date(g.endsAt).getTime() > now;
-    const visible = (g: Game) => settings.stores[g.store as StoreId] !== false;
-    const liveGames = feed.live.filter(stillLive).filter(visible);
-    const expired = feed.live.filter((g) => !stillLive(g)).map((g) => ({ ...g, endedAt: g.endsAt! }));
+    const expired = feed.live.filter((g) => !isLive(g, now)).map((g) => ({ ...g, endedAt: g.endsAt! }));
     const missedGames = [...expired, ...feed.recent]
-      .filter(visible)
+      .filter((g) => isWatched(g, settings))
       .filter((g) => !claimedMap[g.id])
       .sort((a, b) => new Date(b.endedAt!).getTime() - new Date(a.endedAt!).getTime());
-    return { live: liveGames, missed: missedGames };
-  }, [feed, now, settings.stores, claimedMap]);
+    return { live: liveGames(feed, settings, now), missed: missedGames };
+  }, [feed, now, settings, claimedMap]);
 
   const temporary = useMemo(
     () => (feed?.temporary ?? []).filter((g) => settings.temporary[g.store as TemporaryId]),
@@ -200,7 +189,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
   const finishOnboarding = useCallback(() => {
     setOnboarded(true);
-    AsyncStorage.setItem(K.onboarded, '1');
+    AsyncStorage.setItem(STORAGE_KEYS.onboarded, '1');
   }, []);
 
   const findGame = useCallback(
@@ -223,6 +212,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ).catch((err) => console.warn('Reminders:', err.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, onboarded, reminderKey, settings.endingSoonReminders]);
+
+  // Home screen widgets show the same games.
+  const widgetKey = feed ? `${feed.region}|${feed.updatedAt}|${live.length}|${reminderKey}` : null;
+  useEffect(() => {
+    if (!ready || !widgetKey) return;
+    updateWidgets(live, (id) => !!claimedMap[id]).catch((err) => console.warn('Widgets:', err.message));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, widgetKey]);
 
   const value: AppValue = {
     ready,

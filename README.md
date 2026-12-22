@@ -30,8 +30,8 @@ npx expo start
 ```
 
 Press `w` for the browser, or scan the QR code with **Expo Go** on your phone.
-With no feed configured, the app shows bundled sample games. Push alerts don't work in
-Expo Go or the browser; everything else does.
+With no feed configured, the app shows bundled sample games. Push alerts and
+home screen widgets don't work in Expo Go or the browser; everything else does.
 
 Run the checker on your PC (it writes `feed/`, and only logs alerts without a Firebase key):
 
@@ -115,6 +115,12 @@ mixes with free-to-keep games or savings:
 - **PC Game Pass:** the newest 20 entries in Xbox's public "Recently added" list.
 
 Their alerts use separate topics (`temp-us-steam`, `temp-us-gamepass`).
+
+**Home screen widgets** (Android) are "Ending soon" and "Free right now", in `app/src/widgets/`. Android wakes them
+about once an hour to read the feed, even when the app is closed, and the app redraws them whenever its games or
+your claims change. They follow your store and region settings and leave out games you've claimed.
+Changing their names or sizes in `app.config.js` needs a new build.
+`app/patches/` fixes the widget library so taps still open the app on Android 17; npm applies it on every install.
 
 **Alerts.** Each phone subscribes to one Firebase topic per store and region
 (`free-us-steam`, `free-us-epic`…), matching its settings. The checker sends one message per
