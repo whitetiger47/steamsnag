@@ -39,6 +39,12 @@ export const SlidersIcon = ({ size = 22, color = '#fff', strokeWidth = 2 }: P) =
   </Svg>
 );
 
+export const ShareIcon = ({ size = 20, color = '#fff', strokeWidth = 2 }: P) => (
+  <Svg {...base(size, color, strokeWidth)}>
+    <Path d="M12 15V3M7.5 7.5L12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+  </Svg>
+);
+
 export const CheckIcon = ({ size = 20, color = '#fff', strokeWidth = 2.2 }: P) => (
   <Svg {...base(size, color, strokeWidth)}>
     <Path d="M5 12l5 5L20 7" />

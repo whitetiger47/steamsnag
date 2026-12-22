@@ -9,11 +9,11 @@ import { Glass, GlossButton, tap, Toggle } from '@/components/ui';
 import { requestPermission } from '@/lib/notifications';
 import { ALL_REGIONS, guessRegion } from '@/lib/region';
 import { useApp } from '@/lib/store';
-import { C, F, STORE_LONG_NAMES } from '@/lib/theme';
-import type { StoreId } from '@/lib/types';
+import { C, F, STORE_LONG_NAMES, TEMPORARY } from '@/lib/theme';
+import type { StoreId, TemporaryId } from '@/lib/types';
 
 const STORES: StoreId[] = ['steam', 'epic', 'gog'];
-const STEPS = 3;
+const STEPS = 4;
 
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
@@ -23,10 +23,11 @@ export default function WelcomeScreen() {
   const [step, setStep] = useState(0);
   const [region, setRegion] = useState(() => guessRegion());
   const [stores, setStores] = useState<Record<StoreId, boolean>>({ steam: true, epic: true, gog: true });
+  const [temporary, setTemporary] = useState<Record<TemporaryId, boolean>>({ steam: false, gamepass: false });
   const noStores = !STORES.some((s) => stores[s]);
 
   const done = async (askForAlerts: boolean) => {
-    updateSettings({ region, stores });
+    updateSettings({ region, stores, temporary });
     if (askForAlerts) {
       const granted = await requestPermission();
       if (!granted) updateSettings({ endingSoonReminders: false });
@@ -128,7 +129,34 @@ export default function WelcomeScreen() {
             </Glass>
             {noStores ? <Text style={styles.warn}>Pick at least one store to get alerts.</Text> : null}
             <View style={{ flex: 1, minHeight: 32 }} />
-            <GlossButton height={54} label="Turn on alerts" onPress={() => (noStores ? undefined : done(true))} style={noStores && { opacity: 0.4 }} />
+            <GlossButton height={54} label="Continue" onPress={() => (noStores ? undefined : setStep(3))} style={noStores && { opacity: 0.4 }} />
+          </>
+        ) : null}
+
+        {step === 3 ? (
+          <>
+            <Text style={styles.h2}>What kind of free?</Text>
+            <Text style={styles.sub2}>We always show games you keep forever. Want ones you can only play for a while too?</Text>
+            <Glass radius={20} style={styles.list}>
+              <View style={[styles.row, styles.rowLine]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.kindTitle}>Free to keep</Text>
+                  <Text style={styles.kindSub}>Claim it once and it&apos;s yours forever</Text>
+                </View>
+                <CheckIcon color={C.lime} />
+              </View>
+              {TEMPORARY.map((t, i) => (
+                <View key={t.id} style={[styles.row, i < TEMPORARY.length - 1 && styles.rowLine]}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.kindTitle}>{t.title}</Text>
+                    <Text style={styles.kindSub}>{t.sub}</Text>
+                  </View>
+                  <Toggle label={t.title} value={temporary[t.id]} onChange={() => setTemporary((v) => ({ ...v, [t.id]: !v[t.id] }))} />
+                </View>
+              ))}
+            </Glass>
+            <View style={{ flex: 1, minHeight: 32 }} />
+            <GlossButton height={54} label="Turn on alerts" onPress={() => done(true)} />
             <Pressable accessibilityRole="button" onPress={() => done(false)} style={styles.later}>
               <Text style={styles.laterText}>Maybe later</Text>
             </Pressable>
@@ -168,6 +196,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 12 },
   rowLine: { borderBottomWidth: 1, borderBottomColor: C.divider },
   rowTitle: { flex: 1, fontFamily: F.textMedium, fontSize: 15, color: C.text },
+  kindTitle: { fontFamily: F.textMedium, fontSize: 15, color: C.text },
+  kindSub: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 2 },
   rowMeta: { fontFamily: F.text, fontSize: 13, color: C.muted },
   checkSlot: { width: 20, alignItems: 'center' },
   mono: { width: 32, height: 32, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.06)', alignItems: 'center', justifyContent: 'center' },

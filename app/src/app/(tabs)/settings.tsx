@@ -8,14 +8,14 @@ import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { Glass, H1, Label, tap, Toggle } from '@/components/ui';
 import { canUsePush, requestPermission } from '@/lib/notifications';
 import { useApp } from '@/lib/store';
-import { C, F, STORE_LONG_NAMES } from '@/lib/theme';
+import { C, F, STORE_LONG_NAMES, TEMPORARY } from '@/lib/theme';
 import type { StoreId } from '@/lib/types';
 
 const STORES: StoreId[] = ['steam', 'epic', 'gog'];
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { settings, updateSettings, toggleStore, regions } = useApp();
+  const { settings, updateSettings, toggleStore, toggleTemporary, regions } = useApp();
   const [pickRegion, setPickRegion] = useState(false);
   const region = regions.find((r) => r.id === settings.region) ?? { id: settings.region, name: settings.region.toUpperCase(), currency: '' };
 
@@ -58,6 +58,16 @@ export default function SettingsScreen() {
           </Row>
         ))}
       </Glass>
+
+      <Label style={styles.group}>Playable for now</Label>
+      <Glass style={styles.card}>
+        {TEMPORARY.map((t, i) => (
+          <Row key={t.id} title={t.title} sub={t.sub} line={i < TEMPORARY.length - 1}>
+            <Toggle label={t.title} value={settings.temporary[t.id]} onChange={() => toggleTemporary(t.id)} />
+          </Row>
+        ))}
+      </Glass>
+      <Text style={styles.hint}>These aren&apos;t yours to keep, so they stay in their own section and never count as savings.</Text>
 
       <Label style={styles.group}>Region</Label>
       <Glass style={styles.card}>

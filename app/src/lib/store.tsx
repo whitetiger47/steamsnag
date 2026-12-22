@@ -4,16 +4,37 @@ import { AppState } from 'react-native';
 
 import { loadFeed, loadRegions, type FeedResult } from './feed';
 import { scheduleReminders, syncTopics } from './notifications';
-import type { ClaimedGame, Feed, Game, RegionInfo, Settings, StoreId } from './types';
+import type { ClaimedGame, Feed, Game, RegionInfo, Settings, StoreId, TemporaryId } from './types';
 
 const DEFAULT_SETTINGS: Settings = {
   newGameAlerts: true,
   endingSoonReminders: true,
   stores: { steam: true, epic: true, gog: true },
+  temporary: { steam: false, gamepass: false },
   region: 'us',
 };
 
 const K = { settings: 'settings', claimed: 'claimed', onboarded: 'onboarded' };
+
+/** `unpriced` games are counted, but have no price in the current currency to add up. */
+export type Savings = { games: ClaimedGame[]; cents: number; unpriced: number };
+
+function addUp(games: ClaimedGame[], currency: string): Savings {
+  const priced = games.filter((g) => g.currency === currency && g.originalCents > 0);
+  return { games, cents: priced.reduce((sum, g) => sum + g.originalCents, 0), unpriced: games.length - priced.length };
+}
+
+// Fills in prices for games claimed before the feed knew what they cost.
+function withFeedPrices(map: Record<string, ClaimedGame>, feed: Feed) {
+  let next = map;
+  for (const g of [...feed.live, ...feed.recent]) {
+    const mine = map[g.id];
+    if (!mine || mine.originalCents || !g.originalCents) continue;
+    if (next === map) next = { ...map };
+    next[g.id] = { ...mine, originalCents: g.originalCents, originalPrice: g.originalPrice, currency: g.currency, priceFrom: g.priceFrom };
+  }
+  return next;
+}
 
 type FeedStatus = 'loading' | 'ready' | 'error';
 
@@ -24,18 +45,21 @@ type AppValue = {
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => void;
   toggleStore: (store: StoreId) => void;
+  toggleTemporary: (id: TemporaryId) => void;
   regions: RegionInfo[];
   feed: Feed | null;
   feedSource: FeedResult['source'] | null;
   feedStatus: FeedStatus;
   refresh: () => Promise<void>;
   live: Game[];
+  /** Play-for-now games from the sources the user opted in to. */
+  temporary: Game[];
   missed: Game[];
   claimed: ClaimedGame[];
   isClaimed: (id: string) => boolean;
   setClaimed: (game: Game, claimed: boolean) => void;
   findGame: (id: string) => Game | undefined;
-  stats: { yearCount: number; yearCents: number; currency: string; missedCount: number };
+  stats: { year: Savings; allTime: Savings; currency: string; missedCount: number };
 };
 
 const Ctx = createContext<AppValue | null>(null);
@@ -88,6 +112,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const apply = useCallback((data: Awaited<ReturnType<typeof fetchAll>>) => {
     if (data) {
       setFeed(data.result.feed);
+      setClaimedMap((m) => withFeedPrices(m, data.result.feed));
       setFeedSource(data.result.source);
       setRegions(data.regionList);
       setFeedStatus('ready');
@@ -123,7 +148,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const { live, missed } = useMemo(() => {
     if (!feed) return { live: [], missed: [] };
     const stillLive = (g: Game) => !g.endsAt || new Date(g.endsAt).getTime() > now;
-    const visible = (g: Game) => settings.stores[g.store] !== false;
+    const visible = (g: Game) => settings.stores[g.store as StoreId] !== false;
     const liveGames = feed.live.filter(stillLive).filter(visible);
     const expired = feed.live.filter((g) => !stillLive(g)).map((g) => ({ ...g, endedAt: g.endsAt! }));
     const missedGames = [...expired, ...feed.recent]
@@ -132,6 +157,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .sort((a, b) => new Date(b.endedAt!).getTime() - new Date(a.endedAt!).getTime());
     return { live: liveGames, missed: missedGames };
   }, [feed, now, settings.stores, claimedMap]);
+
+  const temporary = useMemo(
+    () => (feed?.temporary ?? []).filter((g) => settings.temporary[g.store as TemporaryId]),
+    [feed, settings.temporary]
+  );
 
   const claimed = useMemo(
     () => Object.values(claimedMap).sort((a, b) => new Date(b.claimedAt).getTime() - new Date(a.claimedAt).getTime()),
@@ -143,8 +173,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const thisYear = claimed.filter((g) => new Date(g.claimedAt).getFullYear() === year);
     const currency = feed?.currency ?? 'USD';
     return {
-      yearCount: thisYear.length,
-      yearCents: thisYear.filter((g) => g.currency === currency).reduce((sum, g) => sum + (g.originalCents || 0), 0),
+      year: addUp(thisYear, currency),
+      allTime: addUp(claimed, currency),
       currency,
       missedCount: missed.length,
     };
@@ -164,13 +194,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (store: StoreId) => setSettings((s) => ({ ...s, stores: { ...s.stores, [store]: !s.stores[store] } })),
     []
   );
+  const toggleTemporary = useCallback(
+    (id: TemporaryId) => setSettings((s) => ({ ...s, temporary: { ...s.temporary, [id]: !s.temporary[id] } })),
+    []
+  );
   const finishOnboarding = useCallback(() => {
     setOnboarded(true);
     AsyncStorage.setItem(K.onboarded, '1');
   }, []);
 
   const findGame = useCallback(
-    (id: string) => feed?.live.find((g) => g.id === id) ?? feed?.recent.find((g) => g.id === id) ?? claimedMap[id],
+    (id: string) => feed?.live.find((g) => g.id === id) ?? feed?.recent.find((g) => g.id === id) ?? feed?.temporary?.find((g) => g.id === id) ?? claimedMap[id],
     [feed, claimedMap]
   );
 
@@ -197,12 +231,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     settings,
     updateSettings,
     toggleStore,
+    toggleTemporary,
     regions,
     feed,
     feedSource,
     feedStatus,
     refresh,
     live,
+    temporary,
     missed,
     claimed,
     isClaimed: (id) => !!claimedMap[id],

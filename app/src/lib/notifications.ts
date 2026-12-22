@@ -2,13 +2,14 @@ import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import type { Game, Settings, StoreId } from './types';
+import type { Game, Settings, StoreId, TemporaryId } from './types';
 import { STORE_NAMES } from './theme';
 
 export const CHANNEL_FREE = 'free-games';
 export const CHANNEL_REMINDERS = 'ending-soon';
 const REMINDER_LEAD_MS = 3 * 3600 * 1000;
 const STORES: StoreId[] = ['steam', 'epic', 'gog'];
+const TEMPORARY: TemporaryId[] = ['steam', 'gamepass'];
 
 // Remote push (topics) needs a development or release build; Expo Go and web can't receive it.
 export const canUsePush =
@@ -16,6 +17,7 @@ export const canUsePush =
 const canNotify = Platform.OS !== 'web';
 
 export const topicFor = (region: string, store: StoreId) => `free-${region}-${store}`;
+export const temporaryTopicFor = (region: string, id: TemporaryId) => `temp-${region}-${id}`;
 
 if (canNotify) {
   Notifications.setNotificationHandler({
@@ -60,12 +62,18 @@ let subscribed = new Set<string>();
 export async function syncTopics(settings: Settings) {
   if (!canUsePush) return;
   const want = new Set(
-    settings.newGameAlerts ? STORES.filter((s) => settings.stores[s]).map((s) => topicFor(settings.region, s)) : []
+    settings.newGameAlerts
+      ? [
+          ...STORES.filter((s) => settings.stores[s]).map((s) => topicFor(settings.region, s)),
+          ...TEMPORARY.filter((s) => settings.temporary[s]).map((s) => temporaryTopicFor(settings.region, s)),
+        ]
+      : []
   );
   const all = new Set<string>();
   // Clear topics of every region we know about, so changing region leaves no stale subscriptions.
   for (const region of new Set([settings.region, ...[...subscribed].map((t) => t.split('-')[1])])) {
     for (const s of STORES) all.add(topicFor(region, s));
+    for (const s of TEMPORARY) all.add(temporaryTopicFor(region, s));
   }
   for (const topic of all) {
     try {

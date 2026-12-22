@@ -63,6 +63,18 @@ async function describeApp(appId, region, now) {
   };
 }
 
+const plain = (t) => t.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+
+// The regular Steam price of a game with exactly this title, or null. Used when a store hides its own price.
+export async function steamPriceFor(title, region) {
+  const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(title)}&cc=${region.steam}&l=english`;
+  const json = await get(url);
+  const hit = (json?.items ?? []).find((i) => i.price?.initial > 0 && i.price.currency === region.currency && plain(i.name) === plain(title));
+  if (!hit) return null;
+  const { initial, currency } = hit.price;
+  return { originalCents: initial, originalPrice: formatMoney(initial, currency, region.locale), currency, priceFrom: 'steam' };
+}
+
 // "Free to keep when you get it before Dec 25 @ 10:00am." (printed in UTC, see COOKIES)
 export function parseSteamEnd(html, now = new Date()) {
   const m = html.match(/before\s+(\d{1,2}\s+)?([A-Za-z]{3})[a-z]*\s*(\d{1,2})?,?\s*(\d{4})?\s*@\s*(\d{1,2}):(\d{2})\s*(am|pm)/i);

@@ -48,6 +48,12 @@ export function endLabel(iso: string) {
   });
 }
 
+// "3 days left", for a picture that can't tick.
+export function roughlyLeft(msLeft: number) {
+  const h = Math.max(1, Math.round(msLeft / 3600000));
+  return h < 48 ? `${h} ${h === 1 ? 'hour' : 'hours'} left` : `${Math.round(h / 24)} days left`;
+}
+
 export const URGENT_MS = 24 * 3600 * 1000;
 
 export function formatValue(cents: number, currency: string) {

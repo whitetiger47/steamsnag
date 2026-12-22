@@ -50,5 +50,92 @@
       "firstSeen": "2026-12-16T07:39:12.201Z"
     }
   ],
-  "recent": []
+  "recent": [],
+  "temporary": [
+    {
+      "id": "gamepass:9N77PDNB7CWZ",
+      "store": "gamepass",
+      "temporary": true,
+      "title": "Starfield: Shattered Space",
+      "kind": "dlc",
+      "baseGame": null,
+      "description": "Shattered Space is a new story expansion for Starfield, Bethesda Game Studios’ epic role-playing game and first new universe in more than twenty-five years. A mysterious power stirs in the city of Dazra on House Va’Ruun’s hidden homeworld. Investigate a frightening cosmic threat, explore a new planet, and find unique weapons, spacesuits, and gear in this all-new adventure.  ",
+      "image": "https://store-images.s-microsoft.com/image/apps.45340.14069770394742460.24ecbf87-d7cc-4aa3-b208-d1bb12cb1681.3c5e1329-c2cd-423d-94b4-c40786ae41e3?w=920&q=80",
+      "poster": "https://store-images.s-microsoft.com/image/apps.4818.14069770394742460.24ecbf87-d7cc-4aa3-b208-d1bb12cb1681.671f16a7-fee8-49fc-b70c-69f7bdc03feb?w=400&q=80",
+      "url": "https://www.xbox.com/games/store/_/9N77PDNB7CWZ",
+      "originalPrice": "$19.99",
+      "originalCents": 1999,
+      "currency": "USD",
+      "endsAt": null,
+      "firstSeen": "2026-12-22T08:44:32.639Z"
+    },
+    {
+      "id": "gamepass:9MWQ4NQ5WX37",
+      "store": "gamepass",
+      "temporary": true,
+      "title": "Doki Doki Literature Club Plus!",
+      "kind": "game",
+      "baseGame": null,
+      "description": "Welcome to the club! Write poems for your crush and experience the terror of school romance in this critically-acclaimed psychological horror story.",
+      "image": "https://store-images.s-microsoft.com/image/apps.50484.13839137676655214.0b01fff9-297b-4f4c-a938-ca189d72cc5b.2d3f9adc-0b4f-4b02-8ab6-74cdb11cbfd0?w=920&q=80",
+      "poster": "https://store-images.s-microsoft.com/image/apps.12718.13839137676655214.0b01fff9-297b-4f4c-a938-ca189d72cc5b.1ae6041b-7258-4b4c-89e5-66fc134224d7?w=400&q=80",
+      "url": "https://www.xbox.com/games/store/_/9MWQ4NQ5WX37",
+      "originalPrice": "$14.99",
+      "originalCents": 1499,
+      "currency": "USD",
+      "endsAt": null,
+      "firstSeen": "2026-12-22T08:44:32.639Z"
+    },
+    {
+      "id": "gamepass:BNCBCS5RJWH7",
+      "store": "gamepass",
+      "temporary": true,
+      "title": "BioShock: Legacy Edition",
+      "kind": "game",
+      "baseGame": null,
+      "description": "Survive the undersea city of Rapture and confront the true costs of human ambition in this visionary first-person shooter.",
+      "image": "https://store-images.s-microsoft.com/image/apps.22309.67843716406394594.40c7cbec-b1dd-49d3-b179-44128c970fe2.8dfe249a-a6d0-4556-b96c-b209d9a585c7?w=920&q=80",
+      "poster": "https://store-images.s-microsoft.com/image/apps.57022.67843716406394594.40c7cbec-b1dd-49d3-b179-44128c970fe2.03aeab90-713c-4cdb-9afe-dc853742e849?w=400&q=80",
+      "url": "https://www.xbox.com/games/store/_/BNCBCS5RJWH7",
+      "originalPrice": "$19.99",
+      "originalCents": 1999,
+      "currency": "USD",
+      "endsAt": null,
+      "firstSeen": "2026-12-22T08:44:20.192Z"
+    },
+    {
+      "id": "gamepass:BP8T903FZL2X",
+      "store": "gamepass",
+      "temporary": true,
+      "title": "BioShock 2: Legacy Edition",
+      "kind": "game",
+      "baseGame": null,
+      "description": "Return to a changed Rapture and face even deeper terrors in this sequel to the FPS classic.\n",
+      "image": "https://store-images.s-microsoft.com/image/apps.54745.68428394162202703.0dbea067-d60e-461d-93c4-1d77dea1cd2a.2d15dfb9-0aec-475d-b125-5df08535aac4?w=920&q=80",
+      "poster": "https://store-images.s-microsoft.com/image/apps.6142.68428394162202703.0dbea067-d60e-461d-93c4-1d77dea1cd2a.e413d8b5-c95c-4c3a-9272-c59b61e788be?w=400&q=80",
+      "url": "https://www.xbox.com/games/store/_/BP8T903FZL2X",
+      "originalPrice": "$19.99",
+      "originalCents": 1999,
+      "currency": "USD",
+      "endsAt": null,
+      "firstSeen": "2026-12-22T08:44:20.192Z"
+    },
+    {
+      "id": "gamepass:BTC8BR7V276X",
+      "store": "gamepass",
+      "temporary": true,
+      "title": "BioShock Infinite: Legacy Edition",
+      "kind": "game",
+      "baseGame": null,
+      "description": "Bear witness to the beauty and horror that holds the flying city of Columbia afloat in this thrilling first-person shooter, where your desperate rescue mission will reshape reality.",
+      "image": "https://store-images.s-microsoft.com/image/apps.18045.70803643320167611.124bf4f3-f51d-4a9a-8d86-d75f1b18776e.24e8f259-d286-46fb-871f-09b5dbcd4fba?w=920&q=80",
+      "poster": "https://store-images.s-microsoft.com/image/apps.36555.70803643320167611.124bf4f3-f51d-4a9a-8d86-d75f1b18776e.84757452-014f-4196-a702-6f49a8e7975d?w=400&q=80",
+      "url": "https://www.xbox.com/games/store/_/BTC8BR7V276X",
+      "originalPrice": "$19.99",
+      "originalCents": 1999,
+      "currency": "USD",
+      "endsAt": null,
+      "firstSeen": "2026-12-22T08:44:20.192Z"
+    }
+  ]
 }

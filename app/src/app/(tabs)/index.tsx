@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GameRow, HeroCard, MissedRow, openGame } from '@/components/game';
+import { GameRow, HeroCard, MissedRow, openGame, PosterCard } from '@/components/game';
 import { ChevronRight, SnagMark } from '@/components/icons';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { Glass, H1, Label, Wordmark } from '@/components/ui';
@@ -13,7 +13,7 @@ import { ago, formatValue } from '@/lib/time';
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const { live, missed, feedStatus, feedSource, refresh, feed, stats } = useApp();
+  const { live, temporary, missed, feedStatus, feedSource, refresh, feed, stats } = useApp();
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = async () => {
@@ -64,8 +64,20 @@ export default function HomeScreen() {
           </View>
         </>
       ) : (
-        <EmptyState lastDrop={missed[0]?.title} lastDropWhen={missed[0]?.endedAt} yearCount={stats.yearCount} yearValue={formatValue(stats.yearCents, stats.currency)} onLastDrop={() => missed[0] && openGame(missed[0].id)} />
+        <EmptyState lastDrop={missed[0]?.title} lastDropWhen={missed[0]?.endedAt} yearCount={stats.year.games.length} yearValue={formatValue(stats.year.cents, stats.currency)} onLastDrop={() => missed[0] && openGame(missed[0].id)} />
       )}
+
+      {temporary.length > 0 && feedStatus === 'ready' ? (
+        <View style={{ marginTop: 26 }}>
+          <H1 style={{ fontSize: 20 }}>Playable for now</H1>
+          <Text style={[styles.sub, { marginBottom: 14 }]}>Not yours to keep</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.railBody}>
+            {temporary.slice(0, 12).map((g) => (
+              <PosterCard key={g.id} game={g} />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
 
       {live.length > 0 && missed.length > 0 ? (
         <View style={{ marginTop: 22 }}>
@@ -137,6 +149,8 @@ const styles = StyleSheet.create({
   notice: { fontFamily: F.text, fontSize: 12, color: C.amber, marginTop: 12 },
   sub: { fontFamily: F.text, fontSize: 14, color: C.muted, marginTop: 4, marginBottom: 18 },
   center: { paddingVertical: 120, alignItems: 'center', gap: 8 },
+  rail: { marginHorizontal: -20 },
+  railBody: { paddingHorizontal: 20, gap: 12 },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
   seeAll: { fontFamily: F.textMedium, fontSize: 13, color: C.lime },
   updated: { fontFamily: F.text, fontSize: 11, color: C.faint, textAlign: 'center', marginTop: 20 },

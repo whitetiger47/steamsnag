@@ -44,7 +44,7 @@ export function GlossButton({
       style={({ pressed }) => [styles.glossWrap, { height, borderRadius: height / 3.2, transform: [{ scale: pressed ? 0.98 : 1 }] }, style]}>
       <LinearGradient colors={[C.limeTop, C.limeBottom]} style={[StyleSheet.absoluteFill, { borderRadius: height / 3.2 }]} />
       <View style={[styles.glossShine, { borderTopLeftRadius: height / 3.2, borderTopRightRadius: height / 3.2 }]} />
-      {icon}
+      {icon ? <View>{icon}</View> : null}
       <Text style={[styles.glossLabel, { fontSize: height >= 52 ? 16 : 15 }]}>{label}</Text>
     </Pressable>
   );
@@ -67,6 +67,21 @@ export function ClaimToggle({ claimed, onPress, size = 48 }: { claimed: boolean;
         pressed && { opacity: 0.8 },
       ]}>
       <CheckIcon color={claimed ? C.lime : C.muted} strokeWidth={claimed ? 2.6 : 2.2} />
+    </Pressable>
+  );
+}
+
+export function IconButton({ label, onPress, children, size = 48 }: { label: string; onPress: () => void; children: ReactNode; size?: number }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      style={({ pressed }) => [styles.claim, { width: size, height: size }, pressed && { opacity: 0.8 }]}>
+      {children}
     </Pressable>
   );
 }

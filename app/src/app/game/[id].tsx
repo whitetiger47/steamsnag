@@ -3,8 +3,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GameArt, openStore } from '@/components/game';
-import { ChevronLeft } from '@/components/icons';
+import { GameArt, openStore, shareGame } from '@/components/game';
+import { ChevronLeft, ShareIcon } from '@/components/icons';
 import { Chip, Glass, GlossButton, H1, Label, tap } from '@/components/ui';
 import { useApp } from '@/lib/store';
 import { C, F, STORE_LONG_NAMES, STORE_NAMES } from '@/lib/theme';
@@ -35,6 +35,8 @@ export default function GameScreen() {
   const t = parts(endsMs ?? 0);
   const urgent = endsMs !== null && endsMs < URGENT_MS;
   const store = STORE_NAMES[game.store];
+  const temporary = !!game.temporary;
+  const pass = game.store === 'gamepass';
 
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
@@ -45,12 +47,16 @@ export default function GameScreen() {
         </View>
 
         <View style={{ paddingHorizontal: 20, marginTop: -28 }}>
-          {ended ? <Chip label="Offer ended" tone="coral" /> : claimed ? <Chip label="Claimed" tone="lime" /> : <Chip label="Free to keep" tone="lime" />}
+          {temporary ? <Chip label="Playable for now" tone="amber" /> : ended ? <Chip label="Offer ended" tone="coral" /> : claimed ? <Chip label="Claimed" tone="lime" /> : <Chip label="Free to keep" tone="lime" />}
           <H1 style={{ fontSize: 30, marginTop: 10 }}>{game.title}</H1>
           {game.kind === 'dlc' && game.baseGame ? <Text style={styles.dlc}>DLC for {game.baseGame}</Text> : null}
           {game.description ? <Text style={styles.desc}>{game.description}</Text> : null}
 
-          {!ended ? (
+          {temporary ? (
+            <Text style={[styles.desc, { marginTop: 18, color: C.amber }]}>
+              {pass ? 'Play it while you have a PC Game Pass membership and it stays in the catalogue.' : "Free to play for a few days. After that you'd need to buy it."}
+            </Text>
+          ) : !ended ? (
             <>
               <Label style={{ marginTop: 22, marginBottom: 8 }}>{game.endsAt ? 'Offer ends in' : 'Offer ends'}</Label>
               {game.endsAt ? (
@@ -74,10 +80,10 @@ export default function GameScreen() {
           ) : null}
 
           <View style={{ marginTop: 14 }}>
-            <InfoRow label="Usual price" value={game.originalPrice ? `${game.originalPrice}` : 'Paid game'} strike={!!game.originalPrice} free={!ended} />
+            <InfoRow label={game.priceFrom && game.priceFrom !== game.store ? `Usual price on ${STORE_NAMES[game.priceFrom]}` : 'Usual price'} value={game.originalPrice ? `${game.originalPrice}` : 'Paid game'} strike={!!game.originalPrice && !temporary} free={!ended && !temporary} />
             {game.endsAt ? <InfoRow label={ended ? 'Ended' : 'Ends'} value={ended ? ago(game.endedAt ?? game.endsAt) : endLabel(game.endsAt)} /> : null}
             <InfoRow label="Store" value={STORE_LONG_NAMES[game.store]} />
-            <InfoRow label="After you claim" value="Yours forever" last />
+            <InfoRow label={temporary ? 'Yours to keep?' : 'After you claim'} value={temporary ? 'No' : 'Yours forever'} last />
           </View>
         </View>
       </ScrollView>
@@ -94,29 +100,44 @@ export default function GameScreen() {
           <ChevronLeft color={C.text} />
         </Glass>
       </Pressable>
-      <View style={[styles.storeTag, { top: insets.top + 20 }]}>
+      <View style={[styles.storeTag, { top: insets.top + 12 }]}>
         <Chip label={store} tone="dark" />
+        {!ended && !temporary ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Share ${game.title}`}
+            onPress={() => {
+              tap();
+              shareGame(game.id);
+            }}>
+            <Glass radius={14} style={styles.backInner}>
+              <ShareIcon color={C.text} />
+            </Glass>
+          </Pressable>
+        ) : null}
       </View>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
         <LinearGradient colors={['rgba(10,11,14,0)', C.ground]} locations={[0, 0.35]} style={StyleSheet.absoluteFill} pointerEvents="none" />
         <GlossButton
           height={54}
-          label={ended ? `View on ${store}` : claimed ? `Open on ${store}` : `Snag it on ${store}`}
+          label={temporary ? (pass ? 'See it on Xbox' : 'Play on Steam') : ended ? `View on ${store}` : claimed ? `Open on ${store}` : `Snag it on ${store}`}
           onPress={() => {
             openStore(game);
-            if (!ended && !claimed) setClaimed(game, true);
+            if (!ended && !claimed && !temporary) setClaimed(game, true);
           }}
         />
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => {
-            tap();
-            setClaimed(game, !claimed);
-          }}
-          style={styles.secondary}>
-          <Text style={styles.secondaryText}>{claimed ? 'Not claimed? Undo' : 'I already have it'}</Text>
-        </Pressable>
+        {!temporary ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              tap();
+              setClaimed(game, !claimed);
+            }}
+            style={styles.secondary}>
+            <Text style={styles.secondaryText}>{claimed ? 'Not claimed? Undo' : 'I already have it'}</Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );
@@ -146,7 +167,7 @@ const styles = StyleSheet.create({
   infoValue: { fontFamily: F.text, fontSize: 14, color: C.text, flexShrink: 1, textAlign: 'right' },
   back: { position: 'absolute', left: 20 },
   backInner: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(10,11,14,0.5)' },
-  storeTag: { position: 'absolute', right: 20 },
+  storeTag: { position: 'absolute', right: 20, height: 44, flexDirection: 'row', alignItems: 'center', gap: 10 },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 36 },
   secondary: { alignItems: 'center', paddingVertical: 12, marginTop: 4 },
   secondaryText: { fontFamily: F.textMedium, fontSize: 14, color: C.muted },

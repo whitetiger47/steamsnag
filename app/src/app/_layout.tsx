@@ -40,6 +40,7 @@ function Root() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
         <Stack.Screen name="game/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="share" options={{ animation: 'slide_from_bottom' }} />
       </Stack>
     </>
   );

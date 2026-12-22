@@ -15,12 +15,25 @@ const cacheKey = (region: string) => `feed-cache:${region}`;
 
 export type FeedResult = { feed: Feed; source: 'network' | 'cache' | 'sample' };
 
+const TIMEOUT_MS = 12000;
+
+// Gives up after a while, so a bad connection falls back to the saved feed instead of loading forever.
+async function getJson<T>(file: string): Promise<T> {
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(`${FEED_BASE_URL}/${file}?t=${Date.now()}`, { cache: 'no-store', signal: abort.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()) as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function loadFeed(region: string): Promise<FeedResult> {
   if (usingSampleFeed) return { feed: sample as Feed, source: 'sample' };
   try {
-    const res = await fetch(`${FEED_BASE_URL}/${region}.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const feed = (await res.json()) as Feed;
+    const feed = await getJson<Feed>(`${region}.json`);
     await AsyncStorage.setItem(cacheKey(region), JSON.stringify(feed));
     return { feed, source: 'network' };
   } catch (err) {
@@ -33,9 +46,7 @@ export async function loadFeed(region: string): Promise<FeedResult> {
 export async function loadRegions(): Promise<RegionInfo[]> {
   if (usingSampleFeed) return ALL_REGIONS;
   try {
-    const res = await fetch(`${FEED_BASE_URL}/index.json?t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const json = (await res.json()) as { regions: RegionInfo[] };
+    const json = await getJson<{ regions: RegionInfo[] }>('index.json');
     return json.regions?.length ? json.regions : ALL_REGIONS;
   } catch {
     return ALL_REGIONS;

@@ -7,10 +7,12 @@ import { useApp } from '@/lib/store';
 import { ART, C, F, R, STORE_NAMES } from '@/lib/theme';
 import { ago, countdown, URGENT_MS, useNow } from '@/lib/time';
 import type { Game } from '@/lib/types';
-import { ChevronRight } from './icons';
-import { Chip, ClaimToggle, Glass, GlossButton } from './ui';
+import { ChevronRight, ShareIcon } from './icons';
+import { Chip, ClaimToggle, Glass, GlossButton, IconButton } from './ui';
 
 export const openGame = (id: string) => router.push({ pathname: '/game/[id]', params: { id } });
+
+export const shareGame = (id: string) => router.push({ pathname: '/share', params: { id } });
 
 export function openStore(game: Game) {
   Linking.openURL(game.url).catch(() => {});
@@ -78,6 +80,9 @@ export function HeroCard({ game }: { game: Game }) {
               if (!claimed) setClaimed(game, true);
             }}
           />
+          <IconButton label={`Share ${game.title}`} onPress={() => shareGame(game.id)}>
+            <ShareIcon color={C.muted} />
+          </IconButton>
           <ClaimToggle claimed={claimed} onPress={() => setClaimed(game, !claimed)} />
         </View>
       </View>
@@ -110,6 +115,23 @@ export function GameRow({ game }: { game: Game }) {
   );
 }
 
+// A tall cover for the "Playable for now" rail.
+export function PosterCard({ game }: { game: Game }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${game.title}, playable for now on ${STORE_NAMES[game.store]}`}
+      onPress={() => openGame(game.id)}
+      style={({ pressed }) => [{ width: 124 }, pressed && { opacity: 0.85 }]}>
+      <GameArt game={{ ...game, image: game.poster ?? game.image }} style={styles.poster} radius={R.md} />
+      <Text style={styles.posterTitle} numberOfLines={2}>
+        {game.title}
+      </Text>
+      <Text style={styles.posterMeta}>{STORE_NAMES[game.store]}</Text>
+    </Pressable>
+  );
+}
+
 export function MissedRow({ game, last }: { game: Game; last?: boolean }) {
   return (
     <Pressable
@@ -136,6 +158,9 @@ const styles = StyleSheet.create({
   thumb: { width: 60, height: 60 },
   rowTitle: { fontFamily: F.display, fontSize: 15, color: C.text },
   rowMeta: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 3, marginBottom: 6 },
+  poster: { width: 124, height: 186, borderWidth: 1, borderColor: C.hairline },
+  posterTitle: { fontFamily: F.textMedium, fontSize: 13, lineHeight: 17, color: C.text, marginTop: 8 },
+  posterMeta: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 2 },
   missed: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 11, gap: 12 },
   missedTitle: { flex: 1, fontFamily: F.text, fontSize: 14, color: C.muted },
   missedWhen: { fontFamily: F.text, fontSize: 12, color: C.muted },

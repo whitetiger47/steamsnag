@@ -101,6 +101,17 @@ To test an alert without waiting for a real giveaway: in the Firebase console us
 - **Epic:** Epic's public free-games promotions feed, which includes exact end dates.
 - **GOG:** GOG's catalog filtered to games discounted to 0. GOG doesn't publish end times,
   so these show "Limited time".
+- **Epic prices:** Epic lists giveaways as costing 0, so the checker uses the Steam price of a game with
+  exactly the same title. No match means no price, never a guess.
+
+**Playable for now** (off by default in the app) comes from its own `temporary` list in the feed, so it never
+mixes with free-to-keep games or savings:
+
+- **Steam free weekends:** Steam's "temporarily free" flag, plus a way to play on the store page, because the
+  flag alone gives false alarms. Watch the checker's log for `weekend: skipped` during a real free weekend.
+- **PC Game Pass:** the newest 20 entries in Xbox's public "Recently added" list.
+
+Their alerts use separate topics (`temp-us-steam`, `temp-us-gamepass`).
 
 **Alerts.** Each phone subscribes to one Firebase topic per store and region
 (`free-us-steam`, `free-us-epic`…), matching its settings. The checker sends one message per

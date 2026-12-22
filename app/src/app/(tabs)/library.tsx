@@ -1,10 +1,12 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { GameArt, openGame } from '@/components/game';
+import { ShareIcon } from '@/components/icons';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
-import { Glass, H1, tap } from '@/components/ui';
+import { Glass, H1, IconButton, tap } from '@/components/ui';
 import { useApp } from '@/lib/store';
 import { C, F, STORE_NAMES } from '@/lib/theme';
 import { formatValue, shortDate } from '@/lib/time';
@@ -26,11 +28,20 @@ export default function LibraryScreen() {
       <H1 style={{ marginBottom: 16 }}>Your library</H1>
 
       <Glass radius={20} style={styles.stats}>
-        <Stat value={String(claimed.length)} label="Snagged" color={C.lime} />
-        <View style={styles.sep} />
-        <Stat value={formatValue(stats.yearCents, stats.currency)} label="Value this year" />
-        <View style={styles.sep} />
-        <Stat value={String(stats.missedCount)} label="Missed" color={C.muted} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.saved} numberOfLines={1} adjustsFontSizeToFit>
+            {formatValue(stats.year.cents, stats.currency)}
+          </Text>
+          <Text style={styles.savedLabel}>of games snagged this year</Text>
+          <Text style={styles.savedMeta}>
+            {claimed.length} snagged in total · {stats.missedCount} missed
+          </Text>
+        </View>
+        {claimed.length ? (
+          <IconButton label="Share what you've saved" onPress={() => router.push('/share')}>
+            <ShareIcon color={C.lime} />
+          </IconButton>
+        ) : null}
       </Glass>
 
       <Glass radius={14} style={styles.segment}>
@@ -79,22 +90,11 @@ export default function LibraryScreen() {
   );
 }
 
-function Stat({ value, label, color = C.text }: { value: string; label: string; color?: string }) {
-  return (
-    <View style={{ flex: 1, paddingHorizontal: 6 }}>
-      <Text style={[styles.statNum, { color }]} numberOfLines={1} adjustsFontSizeToFit>
-        {value}
-      </Text>
-      <Text style={styles.statLabel}>{label}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  stats: { flexDirection: 'row', alignItems: 'center', paddingVertical: 16, paddingHorizontal: 12 },
-  sep: { width: 1, height: 36, backgroundColor: C.hairline },
-  statNum: { fontFamily: F.display, fontSize: 24 },
-  statLabel: { fontFamily: F.text, fontSize: 12, color: C.muted },
+  stats: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 18 },
+  saved: { fontFamily: F.display, fontSize: 40, lineHeight: 48, letterSpacing: -1.2, color: C.lime },
+  savedLabel: { fontFamily: F.textMedium, fontSize: 15, color: C.text },
+  savedMeta: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 6 },
   segment: { flexDirection: 'row', gap: 4, padding: 4, marginTop: 16, marginBottom: 6 },
   segBtn: { flex: 1, height: 38, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: 'rgba(255,255,255,0.1)' },
