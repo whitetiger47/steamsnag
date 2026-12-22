@@ -57,24 +57,46 @@ function card(game) {
     art.append(img);
   }
 
-  const info = el('div', 'info');
   const store = STORES[game.store] ?? game.store;
-  info.append(el('h3', '', game.title), el('small', '', game.kind === 'dlc' ? `${store}, add-on for ${game.baseGame ?? 'another game'}` : store));
-
-  const left = game.endsAt ? new Date(game.endsAt) - Date.now() : null;
-  const ends = el('div', left !== null && left < DAY ? 'ends urgent' : 'ends');
-  ends.append(el('span', '', left === null ? 'Limited time' : timeLeft(left)));
+  const from = el('small', '', game.kind === 'dlc' ? `${store} add-on for ${game.baseGame ?? 'another game'}` : store);
   if (game.originalPrice) {
     const price = el('s', '', game.originalPrice);
-    price.setAttribute('aria-label', `Usually ${game.originalPrice}`);
-    ends.append(price);
+    price.setAttribute('aria-label', `usually ${game.originalPrice}`);
+    from.append(', ', price);
   }
-  info.append(ends);
-  link.append(art, info);
+
+  const left = game.endsAt ? new Date(game.endsAt) - Date.now() : null;
+  const ends = el('strong', left !== null && left < DAY ? 'urgent' : '', left === null ? 'Limited time' : timeLeft(left));
+  link.append(art, el('h3', '', game.title), from, ends);
 
   const item = el('li');
   item.append(link);
   return item;
+}
+
+// "5 to claim, worth $61.16"
+function worth(live, currency) {
+  if (!live.length) return '';
+  const cents = live.reduce((sum, game) => sum + (game.originalCents ?? NaN), 0);
+  if (!cents || !currency) return `${live.length} to claim`;
+  const total = new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', trailingZeroDisplay: 'stripIfInteger' }).format(cents / 100);
+  return `${live.length} to claim, worth ${total}`;
+}
+
+// The game on the hook: a full game that's free now, or else the last one that got away.
+function hang(live, recent) {
+  const good = (game) => game.kind !== 'dlc' && isWeb(game.image);
+  const now = live.find(good);
+  const game = now ?? recent.find(good);
+  if (!game) return;
+  const art = new Image();
+  // Swap everything at once, so the card never shows one game's name on another's picture.
+  art.onload = () => {
+    $('catch-art').src = art.src;
+    $('catch-title').textContent = game.title;
+    $('catch-price').replaceChildren(...(game.originalPrice ? [el('s', '', game.originalPrice), ' '] : []), now ? 'Free' : 'Got away');
+  };
+  art.src = smaller(game.image);
 }
 
 let latest = 0;
@@ -92,10 +114,13 @@ async function show(region) {
       // Full games first, then whatever ends soonest.
       .sort((a, b) => (a.kind === 'dlc') - (b.kind === 'dlc') || (end(a) === end(b) ? 0 : end(a) - end(b)));
     $('games').replaceChildren(...live.map(card));
+    $('worth').textContent = worth(live, feed.currency);
+    hang(live, feed.recent ?? []);
     $('status').textContent = `${live.length ? '' : 'Nothing is free to keep at the moment. The app will tell you when that changes. '}This list last changed ${ago(feed.updatedAt)}.`;
   } catch {
     if (request !== latest) return;
     $('games').replaceChildren();
+    $('worth').textContent = '';
     $('status').textContent = 'Couldn’t load today’s games. Check your connection and reload the page.';
   }
 }

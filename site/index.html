@@ -5,87 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SteamSnag: alerts when paid PC games go free</title>
 <meta name="description" content="A free Android app that alerts you when a paid game on Steam, Epic or GOG becomes free to keep.">
-<meta name="theme-color" content="#1a1d24">
+<meta name="theme-color" content="#c8f560">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://steamsnag.app/">
-<meta property="og:title" content="SteamSnag: paid PC games go free. Get them in time.">
-<meta property="og:description" content="Alerts for free games on Steam, Epic and GOG. Free on Android, with no account and no ads.">
-<meta property="og:image" content="https://steamsnag.app/img/social.jpeg">
+<meta property="og:title" content="SteamSnag: free games don’t hang around">
+<meta property="og:description" content="Alerts when paid games on Steam, Epic and GOG become free to keep. Free on Android, with no account and no ads.">
+<meta property="og:image" content="https://steamsnag.app/img/social-hook.jpeg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icon.png">
+<link rel="preload" href="fonts/rubik.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="main.js" defer></script>
 </head>
 <body>
-<header class="wrap">
-  <a class="brand" href="./"><img src="img/icon.png" width="40" height="40" alt="">Steam<b>Snag</b></a>
-  <a href="#install">How to install</a>
+<header class="hero wrap">
+  <a class="brand" href="./">SteamSnag</a>
+  <div class="pitch">
+    <h1>Free games don’t hang around</h1>
+    <p>SteamSnag tells you the moment a paid game on Steam, Epic or GOG becomes free to keep.</p>
+    <div class="get">
+      <a class="button" href="https://github.com/whitetiger47/steamsnag/releases/latest/download/SteamSnag.apk">Download for Android</a>
+      <img class="qr desktop-only" src="img/qr.svg" width="96" height="96" alt="QR code that opens this page">
+      <p id="device-note">Free. No account and no ads.</p>
+    </div>
+  </div>
+  <!-- The logo as a fish hook. main.js puts a real game on the card. -->
+  <div class="hook" aria-hidden="true">
+    <svg viewBox="0 0 700 860">
+      <path class="slack" d="M420 -400V0" stroke="#10170a" stroke-width="7"/>
+      <path d="M420 -12V119" stroke="#10170a" stroke-width="7"/>
+      <circle cx="420" cy="136" r="17" fill="none" stroke="#10170a" stroke-width="9"/>
+      <path transform="translate(20 70) scale(16.4)" d="M32.4 14.2A7.2 7.2 0 1 0 25.6 23.9A9 9 0 1 1 16.6 32.9" fill="none" stroke="#9fc93f" stroke-width="5.3" stroke-linecap="round"/>
+    </svg>
+    <div class="catch">
+      <div class="art"><img id="catch-art" src="img/icon.png" alt=""></div>
+      <strong id="catch-title">The next free game</strong>
+      <span id="catch-price">Free</span>
+    </div>
+    <svg viewBox="0 0 700 860">
+      <defs><linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f3a22"/><stop offset="1" stop-color="#0b1006"/></linearGradient></defs>
+      <g transform="translate(18 66) scale(16.4)" fill="none" stroke-linecap="round">
+        <path d="M31.27 12.84A7.2 7.2 0 1 0 24.5 22.5A9 9 0 1 1 15.5 31.5" stroke="url(#steel)" stroke-width="5.3"/>
+        <path d="M14.9 24.4L21.6 32H14.7Z" fill="#1b2412" stroke="#1b2412" stroke-width="1.2" stroke-linejoin="round"/>
+        <path d="M28.2 9.9A6 6 0 0 0 18.4 14.2M27.6 24.6A7.6 7.6 0 0 1 32.2 30.2" stroke="#c8f560" stroke-width="0.75"/>
+      </g>
+    </svg>
+  </div>
 </header>
 
 <main>
-  <div class="wrap hero">
-    <div>
-      <h1>Paid PC games go free. Get them in time.</h1>
-      <p>SteamSnag sends you an alert when a paid game on Steam, Epic or GOG becomes free to keep. Claim it before the offer ends and it’s yours for good.</p>
-      <div class="get">
-        <a class="button" href="https://github.com/whitetiger47/steamsnag/releases/latest/download/SteamSnag.apk">Download for Android</a>
-        <img class="qr desktop-only" src="img/qr.svg" width="104" height="104" alt="QR code that opens this page">
-        <p id="device-note">Free. No account and no ads.</p>
+  <section class="line" id="free">
+    <div class="wrap line-head">
+      <h2>On the line today</h2>
+      <div>
+        <p id="worth"></p>
+        <label>Prices for <select id="region"></select></label>
       </div>
     </div>
-    <img class="phone" src="img/home.webp" width="780" height="1688" alt="The SteamSnag app showing a game that is free right now, with the time left and a Snag it button">
-  </div>
-
-  <section class="wrap" id="free">
-    <div class="live-head">
-      <h2>Free to keep right now</h2>
-      <label class="muted">Prices for <select id="region"></select></label>
-    </div>
-    <ul class="games" id="games"></ul>
-    <p class="status" id="status" role="status">Loading today’s free games…</p>
-    <noscript><p class="status">Turn on JavaScript to see today’s games here. The app works either way.</p></noscript>
+    <ul class="games" id="games" aria-label="Free games"></ul>
+    <p class="wrap status" id="status" role="status">Loading today’s free games…</p>
+    <noscript><p class="wrap status">Turn on JavaScript to see today’s games here. The app works either way.</p></noscript>
   </section>
 
-  <section class="wrap feature">
-    <div>
-      <h2>See the deadline from your home screen</h2>
-      <p>Add a widget for the offer that ends first, or one that shows several free games at once. Tap a game to open it in the app.</p>
-      <p>You’ll also get a reminder 3 hours before an offer ends if you haven’t claimed it yet.</p>
-    </div>
-    <div class="widgets">
-      <img src="img/widget-ending.webp" width="902" height="677" loading="lazy" alt="Ending soon widget showing one free game with 6 hours left">
-      <img src="img/widget-free.webp" width="1218" height="678" loading="lazy" alt="Free right now widget showing four free games and the time left on each">
+  <section class="dark">
+    <div class="wrap split">
+      <img class="phone" src="img/library.webp" width="780" height="1688" loading="lazy" alt="Example library in the app with five claimed games worth 102 dollars in total">
+      <div>
+        <h2>Every catch gets counted</h2>
+        <p>Mark a game as claimed and its usual price goes on your total. When the number gets silly, share it.</p>
+        <p>Haven’t claimed one yet? You’ll get a nudge 3 hours before it’s gone. There’s a home screen widget for the next deadline too.</p>
+        <p>Your library stays on your phone. <a href="privacy">Read what the app does with data</a>.</p>
+      </div>
     </div>
   </section>
 
-  <section class="wrap feature">
-    <img class="phone" src="img/library.webp" width="780" height="1688" loading="lazy" alt="Example library with five claimed games worth 102 dollars in total">
-    <div>
-      <h2>Watch your savings add up</h2>
-      <p>Mark a game as claimed and SteamSnag adds its usual price to your total. When the number gets silly, share it as a card.</p>
-      <p>Your library and settings stay on your phone. <a href="privacy">Read what the app does with data</a>.</p>
+  <section class="install" id="install">
+    <div class="wrap">
+      <h2>Get hooked up</h2>
+      <ol class="steps">
+        <li><h3>Download the app</h3>Open this page on your Android phone and tap Download. Your browser may ask you to confirm the file.</li>
+        <li><h3>Allow the install</h3>SteamSnag isn’t on the Play Store yet, so Android may ask you to allow installs from your browser. You can turn that off again afterwards.</li>
+        <li><h3>Pick your stores</h3>Choose your stores and region, then allow notifications. SteamSnag does the rest.</li>
+      </ol>
+      <a class="button" href="https://github.com/whitetiger47/steamsnag/releases/latest/download/SteamSnag.apk">Download for Android</a>
     </div>
-  </section>
-
-  <section class="wrap" id="install">
-    <h2>Install it in three steps</h2>
-    <p class="muted after">SteamSnag isn’t on the Play Store yet, so Android asks for one extra permission.</p>
-    <ol class="steps">
-      <li><h3>Download the app</h3>Open this page on your Android phone and tap Download. Your browser may ask you to confirm the file.</li>
-      <li><h3>Allow the install</h3>Open the file. If Android stops you, tap Settings and allow installs from your browser. You can turn this off again afterwards.</li>
-      <li><h3>Turn on alerts</h3>Pick your stores and region, then allow notifications. SteamSnag does the rest.</li>
-    </ol>
-    <p class="after"><a class="button" href="https://github.com/whitetiger47/steamsnag/releases/latest/download/SteamSnag.apk">Download for Android</a></p>
   </section>
 </main>
 
-<footer class="wrap">
-  <nav aria-label="Footer">
-    <a href="privacy">Privacy</a>
-    <a href="https://github.com/whitetiger47/steamsnag">Source code</a>
-    <a href="https://github.com/whitetiger47/steamsnag/issues">Report a problem</a>
-  </nav>
-  <p>SteamSnag is an independent app. It isn’t made or endorsed by Valve, Epic Games or GOG. Game names and artwork belong to their owners.</p>
+<footer>
+  <div class="wrap foot">
+    <nav aria-label="Footer">
+      <a href="privacy">Privacy</a>
+      <a href="https://github.com/whitetiger47/steamsnag">Source code</a>
+      <a href="https://github.com/whitetiger47/steamsnag/issues">Report a problem</a>
+    </nav>
+    <p>SteamSnag is an independent app. It isn’t made or endorsed by Valve, Epic Games or GOG. Game names and artwork belong to their owners.</p>
+  </div>
+  <p class="wordmark" aria-hidden="true">SteamSnag</p>
 </footer>
 </body>
 </html>
