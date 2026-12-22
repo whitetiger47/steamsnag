@@ -71,7 +71,10 @@ $env:EXPO_PUBLIC_FEED_BASE_URL = "https://raw.githubusercontent.com/YOUR_GITHUB_
 
 ### 4. Start the checker
 
-GitHub → **Actions → Check free games → Run workflow**. The first run saves today's
+GitHub's own schedule can run hours late, so each check starts the next one after a wait. Set the wait up once:
+**Settings → Environments → New environment**, name `check-timer`, tick **Wait timer**, enter `30`, save.
+
+Then GitHub → **Actions → Check free games → Run workflow**. The first run saves today's
 free games without alerting (so you aren't flooded); after that, every new free game sends
 one alert. It then runs every 30 minutes by itself.
 

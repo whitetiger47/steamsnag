@@ -1,21 +1,26 @@
 name: Check free games
 
+# GitHub's schedule is unreliable (runs came about 5 hours apart), so each run starts the next one:
+# "next" waits on the "check-timer" environment's 30-minute wait timer, which uses no runner time.
+# The schedule below only restarts the chain if it ever breaks. To stop everything, disable this workflow.
+
 on:
   schedule:
-    - cron: '*/30 * * * *' # every 30 minutes (GitHub may run it a few minutes late)
+    - cron: '17 * * * *' # backup only
   workflow_dispatch: {}
 
 permissions:
-  contents: write
-
-concurrency:
-  group: check-free-games
-  cancel-in-progress: false
+  contents: read
 
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: write
+    concurrency:
+      group: check-free-games
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
 
@@ -46,4 +51,38 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add feed
           git commit -m "Update free games feed"
+          git pull --rebase
           git push
+
+  next:
+    needs: check
+    # Runs even when a check failed, so one bad run doesn't stop the chain.
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    environment:
+      name: check-timer
+      deployment: false
+    steps:
+      - name: Start the next check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          started=$(gh api "repos/$REPO/actions/runs/$RUN_ID" --jq .run_started_at)
+          minutes=$(( ($(date +%s) - $(date -d "$started" +%s)) / 60 ))
+          # Without the wait timer this would loop non-stop, so refuse.
+          if [ "$minutes" -lt 10 ]; then
+            echo "::warning::Only $minutes minutes passed. Set a 30-minute wait timer on the check-timer environment."
+            exit 0
+          fi
+          # A newer run (from the schedule or by hand) carries the chain on, so there is only ever one.
+          newest=$(gh api "repos/$REPO/actions/workflows/check-free-games.yml/runs?branch=main&per_page=1" --jq '.workflow_runs[0].id')
+          if [ "$newest" != "$RUN_ID" ]; then
+            echo "Run $newest is newer and will start the next check."
+            exit 0
+          fi
+          gh workflow run check-free-games.yml --repo "$REPO" --ref main
