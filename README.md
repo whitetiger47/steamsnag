@@ -20,6 +20,7 @@ GitHub Actions (every 30 min)          Your phone
 | `feed/` | The checker's output: one JSON file per region, read by the app |
 | `.github/workflows/` | Runs the checker every 30 minutes and saves the feed |
 | `app/` | The Expo (React Native) app, "Obsidian glass" design |
+| `site/` | The download page and privacy policy, plain HTML, live at https://steamsnag.app |
 
 ## Try it right now (no setup)
 
@@ -94,6 +95,12 @@ Open SteamSnag, tap **Turn on alerts**, and you're subscribed.
 
 To test an alert without waiting for a real giveaway: in the Firebase console use
 **Messaging → New campaign → Notifications**, target the topic `free-us-steam`.
+
+### 6. Publish the download page
+
+`site/` is live at https://steamsnag.app, hosted on Vercel (project root directory `site`, no build step). Every change to
+`site/` on `main` goes live by itself; `site/vercel.json` skips the checker's feed commits.
+Its Download button opens the newest GitHub release, so attach the APK to each release as exactly `SteamSnag.apk`.
 
 ## How it works
 
