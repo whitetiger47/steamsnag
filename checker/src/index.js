@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { REGIONS, selectedRegions } from './regions.js';
+import { updateHereToday } from './crowd.js';
 import { sendAlerts, sendTemporaryAlerts } from './notify.js';
 import { fetchSteam, steamPriceFor } from './stores/steam.js';
 import { fetchEpic } from './stores/epic.js';
@@ -158,6 +159,8 @@ async function main() {
   if (!dryRun && JSON.stringify(prevIndex?.regions) !== JSON.stringify(index.regions)) {
     await writeFile(join(FEED_DIR, 'index.json'), JSON.stringify(index, null, 2) + '\n');
   }
+  // A nice-to-have, so it must never fail a check.
+  await updateHereToday({ dryRun }).catch((err) => console.error(`Here today: failed (${err.message})`));
 }
 
 main().catch((err) => {

@@ -3,18 +3,27 @@ import { useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { GameRow, HeroCard, MissedRow, openGame, PosterCard } from '@/components/game';
+import { AddOnRow, GameRow, HeroCard, MissedRow, openGame, PosterCard } from '@/components/game';
 import { ChevronRight, SnagMark } from '@/components/icons';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
-import { Glass, H1, Label, Wordmark } from '@/components/ui';
+import { Glass, H1, Label, tap, Wordmark } from '@/components/ui';
+import { isAddOn } from '@/lib/live';
 import { useApp } from '@/lib/store';
 import { C, F } from '@/lib/theme';
 import { ago, formatValue } from '@/lib/time';
 
+// Long lists fold to this many, but never just to hide a single row.
+const ADD_ONS_SHOWN = 3;
+
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const { live, temporary, missed, feedStatus, feedSource, refresh, feed, stats } = useApp();
+  const { live, temporary, missed, feedStatus, feedSource, refresh, feed, stats, hereToday } = useApp();
   const [refreshing, setRefreshing] = useState(false);
+  const [allAddOns, setAllAddOns] = useState(false);
+  const games = live.filter((g) => !isAddOn(g));
+  const addOns = live.filter(isAddOn);
+  const canFold = addOns.length > ADD_ONS_SHOWN + 1;
+  const shownAddOns = allAddOns || !canFold ? addOns : addOns.slice(0, ADD_ONS_SHOWN);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -29,9 +38,12 @@ export default function HomeScreen() {
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={C.lime} colors={[C.onLime]} progressBackgroundColor={C.lime} />}>
       <View style={styles.header}>
         <Wordmark />
-        <View style={[styles.livePill, live.length === 0 && { backgroundColor: 'rgba(255,255,255,0.05)' }]}>
+        <View
+          accessible
+          accessibilityLabel={hereToday ? `${hereToday} people opened SteamSnag in the last 24 hours` : undefined}
+          style={[styles.livePill, live.length === 0 && { backgroundColor: 'rgba(255,255,255,0.05)' }]}>
           <View style={[styles.dot, live.length === 0 && { backgroundColor: C.muted }]} />
-          <Text style={[styles.liveText, live.length === 0 && { color: C.muted }]}>{live.length ? 'Live' : 'Watching'}</Text>
+          <Text style={[styles.liveText, live.length === 0 && { color: C.muted }]}>{hereToday ? `${String(hereToday).replace(/\B(?=(\d{3})+$)/g, ',')} here today` : live.length ? 'Live' : 'Watching'}</Text>
         </View>
       </View>
 
@@ -50,22 +62,56 @@ export default function HomeScreen() {
           <H1 style={{ fontSize: 22, textAlign: 'center' }}>Couldn&apos;t reach the feed</H1>
           <Text style={styles.sub}>Check your connection, then pull down to try again.</Text>
         </View>
-      ) : live.length ? (
+      ) : games.length ? (
         <>
           <H1 style={{ marginTop: 22 }}>Free right now</H1>
           <Text style={styles.sub}>
-            {live.length} {live.length === 1 ? 'game' : 'games'} you can keep forever
+            {games.length} {games.length === 1 ? 'game' : 'games'} you can keep forever
           </Text>
           <View style={{ gap: 12 }}>
-            <HeroCard game={live[0]} />
-            {live.slice(1).map((g) => (
+            <HeroCard game={games[0]} />
+            {games.slice(1).map((g) => (
               <GameRow key={g.id} game={g} />
             ))}
           </View>
         </>
+      ) : addOns.length ? (
+        <Glass style={styles.noGames}>
+          <SnagMark size={24} color={C.lime} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.noGamesTitle}>No full games free right now</Text>
+            <Text style={styles.statLabel}>We&apos;re watching for the next one. There are free add-ons below.</Text>
+          </View>
+        </Glass>
       ) : (
         <EmptyState lastDrop={missed[0]?.title} lastDropWhen={missed[0]?.endedAt} yearCount={stats.year.games.length} yearValue={formatValue(stats.year.cents, stats.currency)} onLastDrop={() => missed[0] && openGame(missed[0].id)} />
       )}
+
+      {addOns.length > 0 && feedStatus === 'ready' ? (
+        <View style={{ marginTop: 26 }}>
+          <View style={styles.sectionHead}>
+            <H1 style={{ fontSize: 20 }}>Free add-ons</H1>
+            {canFold ? (
+              <Text
+                accessibilityRole="button"
+                accessibilityState={{ expanded: allAddOns }}
+                onPress={() => {
+                  tap();
+                  setAllAddOns((v) => !v);
+                }}
+                style={[styles.seeAll, styles.seeAllTap]}>
+                {allAddOns ? 'Show fewer' : `See all ${addOns.length}`}
+              </Text>
+            ) : null}
+          </View>
+          <Text style={[styles.sub, { marginTop: 0, marginBottom: 14 }]}>You need the base game to use these</Text>
+          <Glass style={{ paddingHorizontal: 14 }}>
+            {shownAddOns.map((g, i) => (
+              <AddOnRow key={g.id} game={g} last={i === shownAddOns.length - 1} />
+            ))}
+          </Glass>
+        </View>
+      ) : null}
 
       {temporary.length > 0 && feedStatus === 'ready' ? (
         <View style={{ marginTop: 26 }}>
@@ -151,8 +197,11 @@ const styles = StyleSheet.create({
   center: { paddingVertical: 120, alignItems: 'center', gap: 8 },
   rail: { marginHorizontal: -20 },
   railBody: { paddingHorizontal: 20, gap: 12 },
-  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
+  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
   seeAll: { fontFamily: F.textMedium, fontSize: 13, color: C.lime },
+  seeAllTap: { paddingVertical: 10, paddingLeft: 16, marginVertical: -10 },
+  noGames: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, marginTop: 22 },
+  noGamesTitle: { fontFamily: F.display, fontSize: 16, color: C.text },
   updated: { fontFamily: F.text, fontSize: 11, color: C.faint, textAlign: 'center', marginTop: 20 },
   radar: { height: 220, marginTop: 48, marginBottom: 28, alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', borderRadius: 999, borderWidth: 1 },

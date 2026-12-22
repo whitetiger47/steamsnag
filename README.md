@@ -124,6 +124,9 @@ mixes with free-to-keep games or savings:
 
 Their alerts use separate topics (`temp-us-steam`, `temp-us-gamepass`).
 
+**Add-ons** have their own section under the full games, never take the big card, and come after full games in
+the widgets. `liveGames()` in `app/src/lib/live.ts` sets that order.
+
 **Home screen widgets** (Android) are "Ending soon" and "Free right now", in `app/src/widgets/`. Android wakes them
 about once an hour to read the feed, even when the app is closed, and the app redraws them whenever its games or
 your claims change. They follow your store and region settings and leave out games you've claimed.
@@ -131,14 +134,21 @@ Changing their names or sizes in `app.config.js` needs a new build.
 `app/patches/` fixes the widget library so taps still open the app on Android 17; npm applies it on every install.
 
 **Alerts.** Each phone subscribes to one Firebase topic per store and region
-(`free-us-steam`, `free-us-epic`…), matching its settings. The checker sends one message per
-new game to that topic, so it needs no database and stores nothing about users.
+(`free-us-steam`, `free-us-epic`…), matching its settings. Add-ons use their own topics
+(`addon-us-steam`…), which phones only join when "Free add-ons" is on in Settings; it's off by default. The checker sends one message per
+new game to its topic, so it needs no database and stores nothing about users.
 A game that drops out briefly and comes back within a day isn't alerted twice.
 
 **Ending-soon reminders** are scheduled on the phone itself, 3 hours before each unclaimed
 offer ends, and cancelled when you mark the game claimed.
 
 **Claimed games and settings** are stored only on the phone.
+
+**"Here today"** is how many phones opened the app in the last 24 hours. A phone adds one timestamp, with no ID, to
+`seen` in Firebase Realtime Database at most once a day. The checker totals them into `today` and deletes old ones
+(`checker/src/crowd.js`). The app shows "Live" instead when the total is under 25 or over 3 hours old
+(`app/src/lib/crowd.ts`). `database.rules.json` is a copy of the rules published in the Firebase console, which only
+let phones add a visit and read the total. For your own Firebase project, change the database address in both files.
 
 ## Development
 

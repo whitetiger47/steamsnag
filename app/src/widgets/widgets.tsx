@@ -3,11 +3,12 @@
 // so there are no hooks, no ticking countdowns and only the library's own building blocks.
 import { FlexWidget, ImageWidget, OverlapWidget, TextWidget, type WidgetInfo } from 'react-native-android-widget';
 
+import { isAddOn } from '@/lib/live';
 import { ART, C, F, STORE_NAMES } from '@/lib/theme';
 import { endLabel, roughlyLeft, URGENT_MS } from '@/lib/time';
 import type { Game } from '@/lib/types';
 
-/** `games` are live and unclaimed. `all-claimed` and `offline` explain an empty list. */
+/** `games` are live and unclaimed, in the app's order: full games before add-ons, soonest first. `all-claimed` and `offline` explain an empty list. */
 export type WidgetData = { games: Game[]; state: 'ok' | 'none' | 'all-claimed' | 'offline' };
 
 type Size = Pick<WidgetInfo, 'width' | 'height' | 'screenInfo'>;
@@ -32,7 +33,6 @@ export function renderWidget(name: string, data: WidgetData, size: Size, now = D
 }
 
 const endTime = (g: Game) => (g.endsAt ? new Date(g.endsAt).getTime() : Infinity);
-const soonestFirst = (games: Game[]) => [...games].sort((a, b) => endTime(a) - endTime(b));
 const openGame = (g: Game) => ({ clickAction: 'OPEN_URI', clickActionData: { uri: `steamsnag://game/${encodeURIComponent(g.id)}` } });
 
 function left(g: Game, now: number) {
@@ -64,7 +64,7 @@ function Cover({ game, width, height, radius }: { game: Game; width: number; hei
 }
 
 function EndingSoon({ games, size, now }: { games: Game[]; size: Size; now: number }) {
-  const game = soonestFirst(games)[0];
+  const [game] = games;
   const { width, height } = size;
   const time = left(game, now);
   const roomy = height >= 130 * size.screenInfo.fontScale;
@@ -77,7 +77,7 @@ function EndingSoon({ games, size, now }: { games: Game[]; size: Size; now: numb
       <FlexWidget style={{ width: 'match_parent', height: 'match_parent', padding: 14, borderRadius: RADIUS, backgroundGradient: FADE, justifyContent: roomy ? 'space-between' : 'flex-end', alignItems: LEFT }}>
         {roomy ? (
           <TextWidget
-            text={`Free on ${STORE_NAMES[game.store]}`}
+            text={`${isAddOn(game) ? 'Free add-on' : 'Free'} on ${STORE_NAMES[game.store]}`}
             maxLines={1}
             style={{ fontFamily: F.textSemi, fontSize: 11, color: C.lime, backgroundColor: 'rgba(10, 11, 14, 0.82)', borderRadius: 11, paddingHorizontal: 9, paddingVertical: 4 }}
           />
@@ -102,7 +102,7 @@ function FreeNow({ games, size, now }: { games: Game[]; size: Size; now: number 
   // As many covers as fit; making the widget bigger shows more.
   const fitCols = Math.max(1, Math.floor((w + GAP) / (130 + GAP)));
   const fitRows = Math.max(1, Math.floor((h + GAP) / (62 * scale + GAP)));
-  const shown = soonestFirst(games).slice(0, fitCols * fitRows);
+  const shown = games.slice(0, fitCols * fitRows);
   const cols = Math.min(fitCols, shown.length);
   const rows = Math.ceil(shown.length / cols);
   const cellW = Math.floor((w - GAP * (cols - 1)) / cols);

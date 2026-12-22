@@ -21,7 +21,7 @@ export default function SettingsScreen() {
   const [cantAdd, setCantAdd] = useState(false);
   const region = regions.find((r) => r.id === settings.region) ?? { id: settings.region, name: settings.region.toUpperCase(), currency: '' };
 
-  const toggleAlert = async (key: 'newGameAlerts' | 'endingSoonReminders') => {
+  const toggleAlert = async (key: 'newGameAlerts' | 'endingSoonReminders' | 'addOnAlerts') => {
     const turningOn = !settings[key];
     if (turningOn) await requestPermission();
     updateSettings({ [key]: turningOn });
@@ -38,8 +38,11 @@ export default function SettingsScreen() {
         <Row title="New free games" sub="The moment one drops" line>
           <Toggle label="New free games" value={settings.newGameAlerts} onChange={() => toggleAlert('newGameAlerts')} />
         </Row>
-        <Row title="Ending soon" sub="3 hours before an unclaimed offer ends">
+        <Row title="Ending soon" sub="3 hours before an unclaimed offer ends" line>
           <Toggle label="Ending soon" value={settings.endingSoonReminders} onChange={() => toggleAlert('endingSoonReminders')} />
+        </Row>
+        <Row title="Free add-ons" sub="Extras that need the base game">
+          <Toggle label="Free add-ons" value={settings.addOnAlerts} onChange={() => toggleAlert('addOnAlerts')} />
         </Row>
       </Glass>
       {!canUsePush ? <Text style={styles.hint}>New-game alerts need the installed SteamSnag app on Android, not Expo Go.</Text> : null}
@@ -133,7 +136,8 @@ export default function SettingsScreen() {
           : null}
       </Glass>
 
-      <Text style={styles.about}>SteamSnag {Constants.expoConfig?.version ?? '1.0'} · No account, no ads, no tracking</Text>
+      <Text style={styles.about}>SteamSnag {Constants.expoConfig?.version ?? '1.0'} · No account, no ads</Text>
+      <Text style={[styles.about, { marginTop: 4 }]}>Opening the app adds one anonymous visit to today&apos;s count.</Text>
       {Platform.OS !== 'web' ? (
         <Text style={styles.aboutLink} onPress={() => Linking.openSettings()}>
           Notification settings

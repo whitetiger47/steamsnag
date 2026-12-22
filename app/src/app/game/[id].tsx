@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GameArt, openStore, shareGame } from '@/components/game';
 import { ChevronLeft, ShareIcon } from '@/components/icons';
 import { Chip, Glass, GlossButton, H1, Label, tap } from '@/components/ui';
+import { addOnLine, isAddOn } from '@/lib/live';
 import { useApp } from '@/lib/store';
 import { C, F, STORE_LONG_NAMES, STORE_NAMES } from '@/lib/theme';
 import { ago, endLabel, pad2, parts, URGENT_MS, useNow } from '@/lib/time';
@@ -58,7 +59,7 @@ export default function GameScreen() {
         <View style={{ paddingHorizontal: 20, marginTop: -28 }}>
           {temporary ? <Chip label="Playable for now" tone="amber" /> : ended ? <Chip label="Offer ended" tone="coral" /> : claimed ? <Chip label="Claimed" tone="lime" /> : <Chip label="Free to keep" tone="lime" />}
           <H1 style={{ fontSize: 30, marginTop: 10 }}>{game.title}</H1>
-          {game.kind === 'dlc' && game.baseGame ? <Text style={styles.dlc}>DLC for {game.baseGame}</Text> : null}
+          {isAddOn(game) ? <Text style={styles.addOn}>{addOnLine(game)}</Text> : null}
           {game.description ? <Text style={styles.desc}>{game.description}</Text> : null}
 
           {temporary ? (
@@ -166,7 +167,7 @@ function InfoRow({ label, value, strike, free, last }: { label: string; value: s
 
 const styles = StyleSheet.create({
   missing: { flex: 1, backgroundColor: C.ground, paddingHorizontal: 20, alignItems: 'center' },
-  dlc: { fontFamily: F.textMedium, fontSize: 13, color: C.muted, marginTop: 4 },
+  addOn: { fontFamily: F.textMedium, fontSize: 13, color: C.muted, marginTop: 4 },
   desc: { fontFamily: F.text, fontSize: 14, lineHeight: 21, color: C.muted, marginTop: 6 },
   timeBox: { flex: 1, alignItems: 'center', paddingVertical: 10 },
   timeNum: { fontFamily: F.display, fontSize: 24, color: C.amber, fontVariant: ['tabular-nums'] },

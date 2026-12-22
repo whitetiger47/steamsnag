@@ -17,6 +17,7 @@ export const canUsePush =
 const canNotify = Platform.OS !== 'web';
 
 export const topicFor = (region: string, store: StoreId) => `free-${region}-${store}`;
+export const addOnTopicFor = (region: string, store: StoreId) => `addon-${region}-${store}`;
 export const temporaryTopicFor = (region: string, id: TemporaryId) => `temp-${region}-${id}`;
 
 if (canNotify) {
@@ -61,18 +62,20 @@ let subscribed = new Set<string>();
 // Keeps the phone subscribed to exactly the topics the settings ask for.
 export async function syncTopics(settings: Settings) {
   if (!canUsePush) return;
-  const want = new Set(
-    settings.newGameAlerts
+  const stores = STORES.filter((s) => settings.stores[s]);
+  const want = new Set([
+    ...(settings.newGameAlerts
       ? [
-          ...STORES.filter((s) => settings.stores[s]).map((s) => topicFor(settings.region, s)),
+          ...stores.map((s) => topicFor(settings.region, s)),
           ...TEMPORARY.filter((s) => settings.temporary[s]).map((s) => temporaryTopicFor(settings.region, s)),
         ]
-      : []
-  );
+      : []),
+    ...(settings.addOnAlerts ? stores.map((s) => addOnTopicFor(settings.region, s)) : []),
+  ]);
   const all = new Set<string>();
   // Clear topics of every region we know about, so changing region leaves no stale subscriptions.
   for (const region of new Set([settings.region, ...[...subscribed].map((t) => t.split('-')[1])])) {
-    for (const s of STORES) all.add(topicFor(region, s));
+    for (const s of STORES) all.add(topicFor(region, s)).add(addOnTopicFor(region, s));
     for (const s of TEMPORARY) all.add(temporaryTopicFor(region, s));
   }
   for (const topic of all) {

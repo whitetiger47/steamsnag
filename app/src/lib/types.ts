@@ -42,6 +42,8 @@ export type RegionInfo = { id: string; name: string; currency: string };
 export type Settings = {
   newGameAlerts: boolean;
   endingSoonReminders: boolean;
+  /** Alerts and reminders for add-ons too. */
+  addOnAlerts: boolean;
   stores: Record<StoreId, boolean>;
   temporary: Record<TemporaryId, boolean>;
   region: string;

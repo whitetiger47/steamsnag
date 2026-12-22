@@ -2,8 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import { countMe, loadHereToday } from './crowd';
 import { loadFeed, loadRegions, type FeedResult } from './feed';
-import { DEFAULT_SETTINGS, isLive, isWatched, liveGames, STORAGE_KEYS } from './live';
+import { DEFAULT_SETTINGS, isAddOn, isLive, isWatched, liveGames, STORAGE_KEYS } from './live';
 import { scheduleReminders, syncTopics } from './notifications';
 import { updateWidgets } from '@/widgets';
 import type { ClaimedGame, Feed, Game, RegionInfo, Settings, StoreId, TemporaryId } from './types';
@@ -43,6 +44,7 @@ type AppValue = {
   feedSource: FeedResult['source'] | null;
   feedStatus: FeedStatus;
   refresh: () => Promise<void>;
+  /** Everything free to keep: full games first, then add-ons. */
   live: Game[];
   /** Play-for-now games from the sources the user opted in to. */
   temporary: Game[];
@@ -51,6 +53,8 @@ type AppValue = {
   isClaimed: (id: string) => boolean;
   setClaimed: (game: Game, claimed: boolean) => void;
   findGame: (id: string) => Game | undefined;
+  /** Phones that opened the app in the last 24 hours, or null when it isn't worth showing. */
+  hereToday: number | null;
   stats: { year: Savings; allTime: Savings; currency: string; missedCount: number };
 };
 
@@ -71,6 +75,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [feed, setFeed] = useState<Feed | null>(null);
   const [feedSource, setFeedSource] = useState<FeedResult['source'] | null>(null);
   const [feedStatus, setFeedStatus] = useState<FeedStatus>('loading');
+  const [hereToday, setHereToday] = useState<number | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   // Load what this phone saved last time.
@@ -137,6 +142,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh]);
 
+  // Count this visit and get today's total, now and whenever the app comes back.
+  useEffect(() => {
+    if (!ready || !onboarded) return;
+    let cancelled = false;
+    const visit = () => {
+      countMe();
+      loadHereToday().then((n) => !cancelled && setHereToday(n));
+    };
+    visit();
+    const sub = AppState.addEventListener('change', (state) => state === 'active' && visit());
+    return () => {
+      cancelled = true;
+      sub.remove();
+    };
+  }, [ready, onboarded]);
+
   const { live, missed } = useMemo(() => {
     if (!feed) return { live: [], missed: [] };
     const expired = feed.live.filter((g) => !isLive(g, now)).map((g) => ({ ...g, endedAt: g.endsAt! }));
@@ -202,19 +223,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (ready && onboarded) syncTopics(settings);
   }, [ready, onboarded, settings]);
 
-  // Reminders cover live games not yet claimed.
-  const reminderKey = live.filter((g) => !claimedMap[g.id]).map((g) => g.id + g.endsAt).join('|');
+  const unclaimedKey = live.filter((g) => !claimedMap[g.id]).map((g) => g.id + g.endsAt).join('|');
+
+  // Reminders cover live games not yet claimed, and add-ons if the user asked for them.
   useEffect(() => {
     if (!ready || !onboarded) return;
     scheduleReminders(
-      live.filter((g) => !claimedMap[g.id]),
+      live.filter((g) => !claimedMap[g.id] && (settings.addOnAlerts || !isAddOn(g))),
       settings.endingSoonReminders
     ).catch((err) => console.warn('Reminders:', err.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, onboarded, reminderKey, settings.endingSoonReminders]);
+  }, [ready, onboarded, unclaimedKey, settings.endingSoonReminders, settings.addOnAlerts]);
 
   // Home screen widgets show the same games.
-  const widgetKey = feed ? `${feed.region}|${feed.updatedAt}|${live.length}|${reminderKey}` : null;
+  const widgetKey = feed ? `${feed.region}|${feed.updatedAt}|${live.length}|${unclaimedKey}` : null;
   useEffect(() => {
     if (!ready || !widgetKey) return;
     updateWidgets(live, (id) => !!claimedMap[id]).catch((err) => console.warn('Widgets:', err.message));
@@ -241,6 +263,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     isClaimed: (id) => !!claimedMap[id],
     setClaimed,
     findGame,
+    hereToday,
     stats,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

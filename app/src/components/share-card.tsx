@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { addOnLine, isAddOn } from '@/lib/live';
 import type { Savings } from '@/lib/store';
 import { ART, C, F, STORE_NAMES } from '@/lib/theme';
 import { formatValue, roughlyLeft, shortDate } from '@/lib/time';
@@ -96,9 +97,9 @@ export function DropCard({ ref, width, game, now }: { ref: CardRef; width: numbe
         <Text style={styles.dropTitle} numberOfLines={2} adjustsFontSizeToFit>
           {game.title}
         </Text>
-        {game.kind === 'dlc' && game.baseGame ? (
-          <Text style={styles.dlc} numberOfLines={1}>
-            DLC for {game.baseGame}
+        {isAddOn(game) ? (
+          <Text style={styles.addOn} numberOfLines={1}>
+            {addOnLine(game)}
           </Text>
         ) : null}
         <View style={styles.priceRow}>
@@ -122,7 +123,7 @@ const styles = StyleSheet.create({
   count: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 10 },
   dropBody: { flex: 1, paddingHorizontal: 20, paddingTop: 16 },
   dropTitle: { fontFamily: F.display, fontSize: 22, lineHeight: 27, letterSpacing: -0.5, color: C.text, marginTop: 10 },
-  dlc: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 2 },
+  addOn: { fontFamily: F.text, fontSize: 12, color: C.muted, marginTop: 2 },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 10, marginTop: 6 },
   free: { fontFamily: F.display, fontSize: 26, color: C.lime },
   was: { fontFamily: F.text, fontSize: 16, color: C.muted, textDecorationLine: 'line-through' },

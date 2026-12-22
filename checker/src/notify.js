@@ -3,6 +3,9 @@ const STORE_NAMES = { steam: 'Steam', epic: 'Epic', gog: 'GOG', gamepass: 'PC Ga
 // Topic each phone subscribes to, one per region and store, e.g. "free-us-steam".
 export const topicFor = (regionId, store) => `free-${regionId}-${store}`;
 
+// Add-ons have their own topics, which phones only join when the user opts in.
+export const addOnTopicFor = (regionId, store) => `addon-${regionId}-${store}`;
+
 // Play-for-now games have their own topics, which phones only join when the user opts in.
 export const temporaryTopicFor = (regionId, store) => `temp-${regionId}-${store}`;
 
@@ -25,7 +28,10 @@ export function temporaryMessageFor(games, regionId) {
 
 export function messageFor(game, regionId, now = new Date()) {
   const store = STORE_NAMES[game.store] ?? game.store;
-  const what = game.kind === 'dlc' && game.baseGame ? `${game.title} (${game.baseGame} DLC)` : game.title;
+  const addOn = game.kind === 'dlc';
+  // Most add-on titles already start with the game's name.
+  const base = game.baseGame?.trim();
+  const what = !addOn ? game.title : `${game.title} (${base && !game.title.includes(base) ? `${base} ` : ''}add-on)`;
   const price = !game.originalPrice
     ? `On ${store}.`
     : game.priceFrom && game.priceFrom !== game.store
@@ -33,7 +39,7 @@ export function messageFor(game, regionId, now = new Date()) {
       : `Usually ${game.originalPrice} on ${store}.`;
   const left = game.endsAt ? `Free for ${timeLeft(new Date(game.endsAt) - now)}.` : 'Free for a limited time.';
   return {
-    topic: topicFor(regionId, game.store),
+    topic: (addOn ? addOnTopicFor : topicFor)(regionId, game.store),
     notification: { title: `${what} is free to keep`, body: `${price} ${left}` },
     data: { gameId: game.id, url: game.url, region: regionId },
     android: {
