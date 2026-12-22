@@ -2,7 +2,7 @@
   "region": "gb",
   "regionName": "United Kingdom",
   "currency": "GBP",
-  "updatedAt": "2026-12-22T14:41:59.411Z",
+  "updatedAt": "2026-12-22T16:15:15.275Z",
   "live": [
     {
       "id": "steam:844890",
@@ -20,20 +20,20 @@
       "firstSeen": "2026-12-16T07:39:12.201Z"
     },
     {
-      "id": "epic:74af9838712c44f7a8c3fd70a42b8acb",
+      "id": "epic:b2472cbf4aba450cb3b11381e23636a8",
       "store": "epic",
-      "title": "Demonic Mahjong",
+      "title": "Dungeon Clawler",
       "kind": "game",
       "baseGame": null,
       "description": null,
-      "image": "https://cdn1.epicgames.com/spt-assets/deab0f327953498eadab2da419bd91f6/demonic-mahjong-185x7.png",
-      "url": "https://store.epicgames.com/p/demonic-mahjong-b2778d",
-      "originalPrice": "£14.29",
-      "originalCents": 1429,
+      "image": "https://cdn1.epicgames.com/spt-assets/501429a4254b439b9786564447bf28dc/dungeon-clawler-7sfc6.png",
+      "url": "https://store.epicgames.com/p/dungeon-clawler-e9f16f",
+      "originalPrice": "£12.99",
+      "originalCents": 1299,
       "currency": "GBP",
-      "endsAt": "2026-12-22T16:00:00.000Z",
+      "endsAt": "2026-12-23T16:00:00.000Z",
       "priceFrom": "steam",
-      "firstSeen": "2026-12-21T18:02:07.519Z"
+      "firstSeen": "2026-12-22T16:15:15.275Z"
     },
     {
       "id": "steam:5557680",
@@ -82,6 +82,23 @@
     }
   ],
   "recent": [
+    {
+      "id": "epic:74af9838712c44f7a8c3fd70a42b8acb",
+      "store": "epic",
+      "title": "Demonic Mahjong",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://cdn1.epicgames.com/spt-assets/deab0f327953498eadab2da419bd91f6/demonic-mahjong-185x7.png",
+      "url": "https://store.epicgames.com/p/demonic-mahjong-b2778d",
+      "originalPrice": "£14.29",
+      "originalCents": 1429,
+      "currency": "GBP",
+      "endsAt": "2026-12-22T16:00:00.000Z",
+      "priceFrom": "steam",
+      "firstSeen": "2026-12-21T18:02:07.519Z",
+      "endedAt": "2026-12-22T16:00:00.000Z"
+    },
     {
       "id": "epic:81a75596086e4f83892d91474be74590",
       "store": "epic",

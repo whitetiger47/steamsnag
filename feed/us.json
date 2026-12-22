@@ -2,7 +2,7 @@
   "region": "us",
   "regionName": "United States",
   "currency": "USD",
-  "updatedAt": "2026-12-22T15:44:07.776Z",
+  "updatedAt": "2026-12-22T16:15:15.275Z",
   "live": [
     {
       "id": "steam:844890",
@@ -20,35 +20,20 @@
       "firstSeen": "2026-12-16T07:39:12.201Z"
     },
     {
-      "id": "epic:74af9838712c44f7a8c3fd70a42b8acb",
+      "id": "epic:b2472cbf4aba450cb3b11381e23636a8",
       "store": "epic",
-      "title": "Demonic Mahjong",
+      "title": "Dungeon Clawler",
       "kind": "game",
       "baseGame": null,
       "description": null,
-      "image": "https://cdn1.epicgames.com/spt-assets/deab0f327953498eadab2da419bd91f6/demonic-mahjong-185x7.png",
-      "url": "https://store.epicgames.com/p/demonic-mahjong-b2778d",
-      "originalPrice": "$16.99",
-      "originalCents": 1699,
+      "image": "https://cdn1.epicgames.com/spt-assets/501429a4254b439b9786564447bf28dc/dungeon-clawler-7sfc6.png",
+      "url": "https://store.epicgames.com/p/dungeon-clawler-e9f16f",
+      "originalPrice": "$14.99",
+      "originalCents": 1499,
       "currency": "USD",
-      "endsAt": "2026-12-22T16:00:00.000Z",
+      "endsAt": "2026-12-23T16:00:00.000Z",
       "priceFrom": "steam",
-      "firstSeen": "2026-12-21T18:02:07.519Z"
-    },
-    {
-      "id": "steam:5557680",
-      "store": "steam",
-      "title": "Avatar Legends: The Fighting Game - Tagah Character Pack",
-      "kind": "dlc",
-      "baseGame": "Avatar Legends: The Fighting Game",
-      "description": "A disciple of Avatar Sonam, Tagah evokes a bygone era with his airbending. Using powerful, long-forgotten techniques, Tagah is a solid powerhouse who commands the skies and dominates on the ground with an agile and precise bending style.",
-      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5557680/347e3ee36dd381a82a52a7e00eadc27d3462d88e/header.jpg?t=1797908661",
-      "url": "https://store.steampowered.com/app/5557680/",
-      "originalPrice": "$6.99",
-      "originalCents": 699,
-      "currency": "USD",
-      "endsAt": "2026-12-28T17:00:00.000Z",
-      "firstSeen": "2026-12-21T18:02:07.519Z"
+      "firstSeen": "2026-12-22T16:15:15.275Z"
     },
     {
       "id": "steam:222621",
@@ -64,6 +49,21 @@
       "currency": "USD",
       "endsAt": "2027-01-04T18:00:00.000Z",
       "firstSeen": "2026-12-17T19:28:24.565Z"
+    },
+    {
+      "id": "steam:5557680",
+      "store": "steam",
+      "title": "Avatar Legends: The Fighting Game - Tagah Character Pack",
+      "kind": "dlc",
+      "baseGame": "Avatar Legends: The Fighting Game",
+      "description": "A disciple of Avatar Sonam, Tagah evokes a bygone era with his airbending. Using powerful, long-forgotten techniques, Tagah is a solid powerhouse who commands the skies and dominates on the ground with an agile and precise bending style.",
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5557680/347e3ee36dd381a82a52a7e00eadc27d3462d88e/header.jpg?t=1797908661",
+      "url": "https://store.steampowered.com/app/5557680/",
+      "originalPrice": "$6.99",
+      "originalCents": 699,
+      "currency": "USD",
+      "endsAt": "2026-12-28T17:00:00.000Z",
+      "firstSeen": "2026-12-21T18:02:07.519Z"
     },
     {
       "id": "steam:4680240",
@@ -82,6 +82,23 @@
     }
   ],
   "recent": [
+    {
+      "id": "epic:74af9838712c44f7a8c3fd70a42b8acb",
+      "store": "epic",
+      "title": "Demonic Mahjong",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://cdn1.epicgames.com/spt-assets/deab0f327953498eadab2da419bd91f6/demonic-mahjong-185x7.png",
+      "url": "https://store.epicgames.com/p/demonic-mahjong-b2778d",
+      "originalPrice": "$16.99",
+      "originalCents": 1699,
+      "currency": "USD",
+      "endsAt": "2026-12-22T16:00:00.000Z",
+      "priceFrom": "steam",
+      "firstSeen": "2026-12-21T18:02:07.519Z",
+      "endedAt": "2026-12-22T16:00:00.000Z"
+    },
     {
       "id": "epic:81a75596086e4f83892d91474be74590",
       "store": "epic",

@@ -2,7 +2,7 @@
   "region": "eu",
   "regionName": "Europe",
   "currency": "EUR",
-  "updatedAt": "2026-12-22T15:13:03.555Z",
+  "updatedAt": "2026-12-22T16:15:15.275Z",
   "live": [
     {
       "id": "steam:844890",
@@ -18,6 +18,22 @@
       "currency": "EUR",
       "endsAt": "2026-12-25T18:00:00.000Z",
       "firstSeen": "2026-12-16T14:52:22.718Z"
+    },
+    {
+      "id": "epic:b2472cbf4aba450cb3b11381e23636a8",
+      "store": "epic",
+      "title": "Dungeon Clawler",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://cdn1.epicgames.com/spt-assets/501429a4254b439b9786564447bf28dc/dungeon-clawler-7sfc6.png",
+      "url": "https://store.epicgames.com/p/dungeon-clawler-e9f16f",
+      "originalPrice": "€14.99",
+      "originalCents": 1499,
+      "currency": "EUR",
+      "endsAt": "2026-12-23T16:00:00.000Z",
+      "priceFrom": "steam",
+      "firstSeen": "2026-12-22T16:15:15.275Z"
     },
     {
       "id": "steam:222621",
