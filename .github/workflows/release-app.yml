@@ -1,0 +1,45 @@
+name: Release app
+
+# Publishes a finished EAS build as a GitHub release, which the Download button on steamsnag.app opens.
+# Actions → Release app → Run workflow, with the APK link from the build's page on expo.dev.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, such as 1.0.0
+        required: true
+      apk_url:
+        description: APK link (https://expo.dev/artifacts/eas/….apk)
+        required: true
+      commit:
+        description: The commit the build was made from
+        required: true
+      notes:
+        description: What's new
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+      APK_URL: ${{ inputs.apk_url }}
+      COMMIT: ${{ inputs.commit }}
+      NOTES: ${{ inputs.notes }}
+    steps:
+      - name: Download and check the APK
+        run: |
+          case "$APK_URL" in https://expo.dev/artifacts/eas/*.apk) ;; *) echo "::error::That isn't an Expo APK link"; exit 1 ;; esac
+          curl -fsSL --retry 3 -o SteamSnag.apk "$APK_URL"
+          tool=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          "$tool" dump badging SteamSnag.apk > badging.txt
+          grep -q "^package: name='com.steamsnag.app'" badging.txt || { echo "::error::Not the SteamSnag app"; exit 1; }
+          grep -q "versionName='$VERSION'" badging.txt || { echo "::error::The APK's version isn't $VERSION"; exit 1; }
+          sha256sum SteamSnag.apk
+      - name: Publish the release
+        run: gh release create "v$VERSION" SteamSnag.apk --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "SteamSnag $VERSION" --notes "$NOTES" --latest
