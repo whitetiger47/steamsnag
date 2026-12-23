@@ -100,9 +100,15 @@ To test an alert without waiting for a real giveaway: in the Firebase console us
 
 `site/` is live at https://steamsnag.app, hosted on Vercel (project root directory `site`, no build step). Every change to
 `site/` on `main` goes live by itself; `site/vercel.json` skips the checker's feed commits.
-Its Download button opens the newest GitHub release. To publish a finished EAS build there, run **Actions → Release app** with its APK link.
-Raise `version` in `app/app.config.js` before each new release. The workflow also writes `feed/app.json`, which makes
-copies from 1.2.0 on show "SteamSnag X is out" with an Update button (`app/src/lib/update.ts`).
+Its Download button opens the newest GitHub release.
+
+### 7. Build and release the app
+
+1. Raise `version` in `app/app.config.js` and push.
+2. Run **Actions → Build app**. It builds on GitHub (about half an hour) and publishes a pre-release to try on a phone.
+   It needs the `EXPO_TOKEN` repository secret, an access token from expo.dev.
+3. Run **Actions → Release app** with the version and what's new. The Download button then serves it, and `feed/app.json`
+   makes copies from 1.2.0 on show "SteamSnag X is out" with an Update button (`app/src/lib/update.ts`).
 
 ## How it works
 

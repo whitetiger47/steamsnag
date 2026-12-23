@@ -1,0 +1,97 @@
+name: Build app
+
+# Builds the Android app on GitHub's machines, which is free for a public repo and doesn't use Expo's monthly builds.
+# The APK is published as a pre-release to try on a phone. The Download button ignores it until "Release app" is run.
+# Needs the EXPO_TOKEN secret, which Expo's build tool uses to fetch the app's signing key.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency: build-app
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+      - name: Read the version
+        id: version
+        working-directory: app
+        run: |
+          version=$(node -p "require('./app.config.js').expo.version")
+          if [ "$(gh release view "v$version" --json isPrerelease --jq .isPrerelease 2>/dev/null)" = false ]; then
+            echo "::error::$version is already released. Raise the version in app/app.config.js."; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build
+        working-directory: app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::error::Add the EXPO_TOKEN secret first"; exit 1; fi
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> ~/.gradle/gradle.properties
+          npx --yes eas-cli@28.5.0 build --local --platform android --profile preview --non-interactive --output "$GITHUB_WORKSPACE/SteamSnag.apk"
+      - name: Check the APK
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          "${tools}aapt2" dump badging SteamSnag.apk > badging.txt
+          grep -q "^package: name='com.steamsnag.app'" badging.txt || { echo "::error::Not the SteamSnag app"; exit 1; }
+          grep -q "versionName='$VERSION'" badging.txt || { echo "::error::The APK's version isn't $VERSION"; exit 1; }
+          # Android only installs an update that's signed with the same key as the version it replaces.
+          signer() { "${tools}apksigner" verify --print-certs "$1" | grep -m1 -o 'certificate SHA-256 digest: .*'; }
+          gh release download --pattern SteamSnag.apk --output released.apk
+          new=$(signer SteamSnag.apk); old=$(signer released.apk)
+          echo "New: $new"; echo "Old: $old"
+          if [ -z "$new" ] || [ "$new" != "$old" ]; then echo "::error::Signed with a different key than the released app"; exit 1; fi
+          sha256sum SteamSnag.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: SteamSnag.apk
+          retention-days: 3
+
+  # Separate, so the build's packages never run with permission to change the repo.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+      - name: Publish the test version
+        run: |
+          # A rebuild replaces the earlier test version, but never a real release.
+          case "$(gh release view "v$VERSION" --json isPrerelease --jq .isPrerelease 2>/dev/null)" in
+            true) gh release delete "v$VERSION" --yes --cleanup-tag ;;
+            false) echo "::error::$VERSION is already released"; exit 1 ;;
+          esac
+          gh release create "v$VERSION" SteamSnag.apk --target "$GITHUB_SHA" --prerelease --title "SteamSnag $VERSION (test)" --notes "A test version. Get the current release at https://steamsnag.app"
