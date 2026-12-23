@@ -113,7 +113,8 @@ async function checkRegion(regionId, now) {
   const recent = [];
   for (const g of recentGames) recent.push(await withPrice(g, null, region));
 
-  live.sort((a, b) => (b.originalCents || 0) - (a.originalCents || 0));
+  // Stores list same-price games in a random order; sorting those by ID keeps the feed from changing for no reason.
+  live.sort((a, b) => (b.originalCents || 0) - (a.originalCents || 0) || (a.id < b.id ? -1 : 1));
 
   const { temporary, fresh: freshTemporary } = await checkTemporary(region, prev, now);
 
