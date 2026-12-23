@@ -7,6 +7,7 @@ import { AddOnRow, GameRow, HeroCard, MissedRow, openGame, PosterCard } from '@/
 import { ChevronRight, SnagMark } from '@/components/icons';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { Glass, H1, Label, tap, Wordmark } from '@/components/ui';
+import { UpdateCard } from '@/components/update-card';
 import { isAddOn } from '@/lib/live';
 import { useApp } from '@/lib/store';
 import { C, F } from '@/lib/theme';
@@ -46,6 +47,8 @@ export default function HomeScreen() {
           <Text style={[styles.liveText, live.length === 0 && { color: C.muted }]}>{hereToday ? `${String(hereToday).replace(/\B(?=(\d{3})+$)/g, ',')} here today` : live.length ? 'Live' : 'Watching'}</Text>
         </View>
       </View>
+
+      <UpdateCard />
 
       {feedSource === 'sample' || feedSource === 'cache' ? (
         <Text style={styles.notice}>

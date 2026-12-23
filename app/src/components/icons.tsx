@@ -51,6 +51,12 @@ export const CheckIcon = ({ size = 20, color = '#fff', strokeWidth = 2.2 }: P) =
   </Svg>
 );
 
+export const CloseIcon = ({ size = 18, color = '#fff', strokeWidth = 2 }: P) => (
+  <Svg {...base(size, color, strokeWidth)}>
+    <Path d="M6 6l12 12M18 6L6 18" />
+  </Svg>
+);
+
 export const ChevronRight = ({ size = 18, color = '#fff', strokeWidth = 2 }: P) => (
   <Svg {...base(size, color, strokeWidth)}>
     <Path d="M9 6l6 6-6 6" />

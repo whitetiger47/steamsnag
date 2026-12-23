@@ -1,6 +1,7 @@
 name: Release app
 
 # Publishes a finished EAS build as a GitHub release, which the Download button on steamsnag.app opens.
+# It then writes the version to feed/app.json, which makes older copies of the app offer the update.
 # Actions → Release app → Run workflow, with the APK link from the build's page on expo.dev.
 on:
   workflow_dispatch:
@@ -15,7 +16,7 @@ on:
         description: The commit the build was made from
         required: true
       notes:
-        description: What's new
+        description: What's new (one or two short sentences; the app shows them too)
         required: false
 
 permissions:
@@ -43,3 +44,20 @@ jobs:
           sha256sum SteamSnag.apk
       - name: Publish the release
         run: gh release create "v$VERSION" SteamSnag.apk --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "SteamSnag $VERSION" --notes "$NOTES" --latest
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Tell the app about it
+        run: |
+          jq -n --arg version "$VERSION" --arg notes "$NOTES" '{version: $version, notes: $notes}' > feed/app.json
+          git config user.name "steamsnag-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add feed/app.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Announce SteamSnag $VERSION in the app"
+          # The checker may push at the same moment.
+          for try in 1 2 3; do
+            git pull --rebase && git push && exit 0
+            sleep 5
+          done
+          exit 1

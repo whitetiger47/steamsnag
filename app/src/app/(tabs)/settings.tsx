@@ -1,4 +1,3 @@
-import Constants from 'expo-constants';
 import { useState, type ReactNode } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,17 +5,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CheckIcon, ChevronRight } from '@/components/icons';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { Glass, H1, Label, tap, Toggle } from '@/components/ui';
+import { UpdateButton, useUpdateButton } from '@/components/update-card';
 import { canUsePush, requestPermission } from '@/lib/notifications';
 import { useApp } from '@/lib/store';
 import { C, F, STORE_LONG_NAMES, TEMPORARY } from '@/lib/theme';
 import type { StoreId } from '@/lib/types';
+import { APP_VERSION } from '@/lib/update';
 import { addWidget, canAddWidgets, WIDGETS } from '@/widgets';
 
 const STORES: StoreId[] = ['steam', 'epic', 'gog'];
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { settings, updateSettings, toggleStore, toggleTemporary, regions } = useApp();
+  const { settings, updateSettings, toggleStore, toggleTemporary, regions, update } = useApp();
+  const updateButton = useUpdateButton();
   const [pickRegion, setPickRegion] = useState(false);
   const [cantAdd, setCantAdd] = useState(false);
   const region = regions.find((r) => r.id === settings.region) ?? { id: settings.region, name: settings.region.toUpperCase(), currency: '' };
@@ -32,6 +34,14 @@ export default function SettingsScreen() {
       style={{ flex: 1, backgroundColor: C.ground }}
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: TAB_BAR_SPACE + insets.bottom }}>
       <H1>Settings</H1>
+
+      {update ? (
+        <Glass style={[styles.card, { marginTop: 18 }]}>
+          <Row title={`SteamSnag ${update.version} is out`} sub={updateButton.sub || `You have ${APP_VERSION}`}>
+            <UpdateButton label={updateButton.label} onPress={updateButton.start} />
+          </Row>
+        </Glass>
+      ) : null}
 
       <Label style={styles.group}>Alerts</Label>
       <Glass style={styles.card}>
@@ -136,7 +146,7 @@ export default function SettingsScreen() {
           : null}
       </Glass>
 
-      <Text style={styles.about}>SteamSnag {Constants.expoConfig?.version ?? '1.0'} · No account, no ads</Text>
+      <Text style={styles.about}>SteamSnag {APP_VERSION} · No account, no ads</Text>
       <Text style={[styles.about, { marginTop: 4 }]}>Opening the app adds one anonymous visit to today&apos;s count.</Text>
       {Platform.OS !== 'web' ? (
         <Text style={styles.aboutLink} onPress={() => Linking.openSettings()}>

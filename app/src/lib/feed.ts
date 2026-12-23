@@ -18,7 +18,7 @@ export type FeedResult = { feed: Feed; source: 'network' | 'cache' | 'sample' };
 const TIMEOUT_MS = 12000;
 
 // Gives up after a while, so a bad connection falls back to the saved feed instead of loading forever.
-async function getJson<T>(file: string): Promise<T> {
+export async function getJson<T>(file: string): Promise<T> {
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
   try {

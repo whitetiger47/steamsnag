@@ -6,6 +6,7 @@ import { countMe, loadHereToday } from './crowd';
 import { loadFeed, loadRegions, type FeedResult } from './feed';
 import { DEFAULT_SETTINGS, isAddOn, isLive, isWatched, liveGames, STORAGE_KEYS } from './live';
 import { scheduleReminders, syncTopics } from './notifications';
+import { loadUpdate, saveHidden, type AppUpdate } from './update';
 import { updateWidgets } from '@/widgets';
 import type { ClaimedGame, Feed, Game, RegionInfo, Settings, StoreId, TemporaryId } from './types';
 
@@ -55,6 +56,9 @@ type AppValue = {
   findGame: (id: string) => Game | undefined;
   /** Phones that opened the app in the last 24 hours, or null when it isn't worth showing. */
   hereToday: number | null;
+  /** A newer version than this one, if there is one. */
+  update: AppUpdate | null;
+  hideUpdate: () => void;
   stats: { year: Savings; allTime: Savings; currency: string; missedCount: number };
 };
 
@@ -76,6 +80,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [feedSource, setFeedSource] = useState<FeedResult['source'] | null>(null);
   const [feedStatus, setFeedStatus] = useState<FeedStatus>('loading');
   const [hereToday, setHereToday] = useState<number | null>(null);
+  const [update, setUpdate] = useState<AppUpdate | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   // Load what this phone saved last time.
@@ -142,13 +147,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     };
   }, [refresh]);
 
-  // Count this visit and get today's total, now and whenever the app comes back.
+  // Count this visit, get today's total and look for a new version, now and whenever the app comes back.
   useEffect(() => {
     if (!ready || !onboarded) return;
     let cancelled = false;
     const visit = () => {
       countMe();
       loadHereToday().then((n) => !cancelled && setHereToday(n));
+      // When the check fails, keep what we knew.
+      loadUpdate().then((u) => !cancelled && setUpdate(u), () => {});
     };
     visit();
     const sub = AppState.addEventListener('change', (state) => state === 'active' && visit());
@@ -199,6 +206,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  const hideUpdate = useCallback(() => {
+    if (!update) return;
+    setUpdate({ ...update, hidden: true });
+    saveHidden(update.version);
+  }, [update]);
   const updateSettings = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), []);
   const toggleStore = useCallback(
     (store: StoreId) => setSettings((s) => ({ ...s, stores: { ...s.stores, [store]: !s.stores[store] } })),
@@ -264,6 +276,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setClaimed,
     findGame,
     hereToday,
+    update,
+    hideUpdate,
     stats,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
