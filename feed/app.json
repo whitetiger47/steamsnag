@@ -1,4 +1,4 @@
 {
-  "version": "1.1.0",
-  "notes": "Free add-ons now have their own section below full games, and only alert you if you turn that on in Settings. The top corner can show how many people opened SteamSnag today, counted without any ID."
+  "version": "1.2.0",
+  "notes": "SteamSnag now tells you when a new version is out, so you never have to check the website."
 }
