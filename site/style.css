@@ -76,7 +76,21 @@ select { margin-left: 6px; padding: 8px 12px; border: 0; border-radius: 10px; ba
 .game small, .game strong { display: block; margin-inline: 6px; font-size: 1rem; line-height: 1.35; }
 .game strong { margin-top: 10px; font-weight: 700; }
 .game .urgent { color: var(--red); }
+.game s { white-space: nowrap; }
 .status { margin-top: 36px; font-weight: 500; }
+.none { font-size: 1.4rem; font-weight: 500; }
+
+/* Add-ons are smaller and lie flat, so the full games stay the main catch. */
+.addons { margin-top: clamp(44px, 5vw, 68px); }
+.addons h3 { font-size: 2rem; }
+.addons p { margin-top: 8px; font-weight: 500; }
+.addons ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 14px; margin-top: 22px; padding: 0; list-style: none; }
+.addons .game { display: grid; grid-template-columns: 132px 1fr; column-gap: 10px; align-content: center; height: 100%; padding: 12px; transform: none; }
+.addons .game:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+.addons .art { grid-row: 1 / span 3; align-self: center; }
+.addons .game h3 { margin: 0 6px 2px; font-size: 1.05rem; }
+.addons .game small, .addons .game strong { font-size: 0.95rem; }
+.addons .game strong { margin-top: 4px; }
 
 .dark { background: var(--ink); color: #fff; }
 .dark :focus-visible { outline-color: var(--lime); }
@@ -106,6 +120,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 28px; font-weight: 500; }
 .plain { padding-block: 28px; }
 
 @media (min-width: 901px) { .desktop .desktop-only { display: block; } }
+/* With only a few games, each card gets bigger. */
+@media (min-width: 901px) { .games li:first-child:nth-last-child(-n + 3), .games li:first-child:nth-last-child(-n + 3) ~ li { flex-basis: min(380px, 30%); } }
 @media (max-width: 900px) {
   /* One line you can swipe along, instead of a very long page. */
   .games { flex-wrap: nowrap; justify-content: flex-start; gap: 16px; overflow-x: auto; padding-bottom: 16px; border-top: 7px solid var(--ink); }
@@ -113,6 +129,8 @@ footer nav { display: flex; flex-wrap: wrap; gap: 8px 28px; font-weight: 500; }
   .games li { flex: none; width: 250px; }
   .games li::before { content: none; }
   .status { margin-top: 20px; }
+  .addons { margin-top: 36px; }
+  .addons .game { grid-template-columns: 104px 1fr; }
   .split { grid-template-columns: 1fr; gap: 0; }
   .split > div { order: -1; padding-bottom: 0; }
   .phone { height: 480px; margin-top: 44px; }

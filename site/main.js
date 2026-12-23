@@ -58,7 +58,7 @@ function card(game) {
   }
 
   const store = STORES[game.store] ?? game.store;
-  const from = el('small', '', game.kind === 'dlc' ? `${store} add-on for ${game.baseGame ?? 'another game'}` : store);
+  const from = el('small', '', game.kind === 'dlc' ? `${store}, for ${game.baseGame?.trim() || 'another game'}` : store);
   if (game.originalPrice) {
     const price = el('s', '', game.originalPrice);
     price.setAttribute('aria-label', `usually ${game.originalPrice}`);
@@ -74,13 +74,19 @@ function card(game) {
   return item;
 }
 
-// "5 to claim, worth $61.16"
+// "2 games to claim, worth $41.98"
 function worth(live, currency) {
   if (!live.length) return '';
   const cents = live.reduce((sum, game) => sum + (game.originalCents ?? NaN), 0);
-  if (!cents || !currency) return `${live.length} to claim`;
+  const count = `${live.length} ${live.length === 1 ? 'game' : 'games'} to claim`;
+  if (!cents || !currency) return count;
   const total = new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', trailingZeroDisplay: 'stripIfInteger' }).format(cents / 100);
-  return `${live.length} to claim, worth ${total}`;
+  return `${count}, worth ${total}`;
+}
+
+function checked(live) {
+  const newest = live.reduce((a, b) => (!a || b.firstSeen > a.firstSeen ? b : a), null);
+  return `Checked about every 30 minutes.${newest?.firstSeen ? ` Newest: ${newest.title}, added ${ago(newest.firstSeen)}.` : ''}`;
 }
 
 // The game on the hook: a full game that's free now, or else the last one that got away.
@@ -111,15 +117,20 @@ async function show(region) {
     const end = (g) => (g.endsAt ? new Date(g.endsAt).getTime() : Infinity);
     const live = feed.live
       .filter((g) => end(g) > Date.now())
-      // Full games first, then whatever ends soonest.
-      .sort((a, b) => (a.kind === 'dlc') - (b.kind === 'dlc') || (end(a) === end(b) ? 0 : end(a) - end(b)));
-    $('games').replaceChildren(...live.map(card));
-    $('worth').textContent = worth(live, feed.currency);
+      .sort((a, b) => (end(a) === end(b) ? 0 : end(a) - end(b)));
+    const games = live.filter((g) => g.kind !== 'dlc');
+    const addOns = live.filter((g) => g.kind === 'dlc');
+    $('games').replaceChildren(...games.map(card));
+    $('none').hidden = games.length > 0;
+    $('addon-list').replaceChildren(...addOns.map(card));
+    $('addons').hidden = !addOns.length;
+    $('worth').textContent = worth(games, feed.currency);
     hang(live, feed.recent ?? []);
-    $('status').textContent = `${live.length ? '' : 'Nothing is free to keep at the moment. The app will tell you when that changes. '}This list last changed ${ago(feed.updatedAt)}.`;
+    $('status').textContent = checked(live);
   } catch {
     if (request !== latest) return;
     $('games').replaceChildren();
+    $('none').hidden = $('addons').hidden = true;
     $('worth').textContent = '';
     $('status').textContent = 'Couldn’t load today’s games. Check your connection and reload the page.';
   }
