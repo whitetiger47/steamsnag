@@ -22,6 +22,7 @@ export async function fetchGog(region) {
       baseGame: null,
       description: null,
       image: p.coverHorizontal || p.coverVertical || null,
+      poster: p.coverVertical || null,
       url: p.storeLink || `https://www.gog.com/en/game/${p.slug}`,
       originalPrice: p.price?.base || null,
       originalCents: Math.round(base * 100),

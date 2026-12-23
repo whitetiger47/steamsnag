@@ -1,63 +1,72 @@
+import Constants from 'expo-constants';
 import { useState, type ReactNode } from 'react';
 import { Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CheckIcon, ChevronRight } from '@/components/icons';
+import { CheckIcon, ChevronRight, ExternalIcon } from '@/components/icons';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { Glass, H1, Label, tap, Toggle } from '@/components/ui';
 import { UpdateButton, useUpdateButton } from '@/components/update-card';
 import { canUsePush, requestPermission } from '@/lib/notifications';
+import { LANGUAGES } from '@/lib/i18n';
+import { temporarySources } from '@/lib/live';
 import { useApp } from '@/lib/store';
-import { C, F, STORE_LONG_NAMES, TEMPORARY } from '@/lib/theme';
+import { C, F, STORE_LONG_NAMES } from '@/lib/theme';
 import type { StoreId } from '@/lib/types';
 import { APP_VERSION } from '@/lib/update';
 import { addWidget, canAddWidgets, WIDGETS } from '@/widgets';
 
 const STORES: StoreId[] = ['steam', 'epic', 'gog'];
+// Empty until there is a server; the row stays hidden until then. Set it in app.config.js.
+const DISCORD_URL = Constants.expoConfig?.extra?.discordUrl as string | undefined;
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
-  const { settings, updateSettings, toggleStore, toggleTemporary, regions, update } = useApp();
+  const { settings, updateSettings, toggleStore, toggleTemporary, regions, update, t } = useApp();
   const updateButton = useUpdateButton();
-  const [pickRegion, setPickRegion] = useState(false);
+  const [picking, setPicking] = useState<'region' | 'language' | null>(null);
   const [cantAdd, setCantAdd] = useState(false);
   const region = regions.find((r) => r.id === settings.region) ?? { id: settings.region, name: settings.region.toUpperCase(), currency: '' };
 
   const toggleAlert = async (key: 'newGameAlerts' | 'endingSoonReminders' | 'addOnAlerts') => {
     const turningOn = !settings[key];
-    if (turningOn) await requestPermission();
+    if (turningOn) await requestPermission(t);
     updateSettings({ [key]: turningOn });
   };
+
+  const sources = temporarySources(t);
+  const regionName = (r: { id: string; name: string }) => t.regions[r.id] ?? r.name;
+  const languages = [{ id: 'auto' as const, name: t.phoneLanguage }, ...LANGUAGES];
 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: C.ground }}
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: TAB_BAR_SPACE + insets.bottom }}>
-      <H1>Settings</H1>
+      <H1>{t.settings}</H1>
 
       {update ? (
         <Glass style={[styles.card, { marginTop: 18 }]}>
-          <Row title={`SteamSnag ${update.version} is out`} sub={updateButton.sub || `You have ${APP_VERSION}`}>
+          <Row title={t.updateOut(update.version)} sub={updateButton.sub || t.youHave(APP_VERSION)}>
             <UpdateButton label={updateButton.label} onPress={updateButton.start} />
           </Row>
         </Glass>
       ) : null}
 
-      <Label style={styles.group}>Alerts</Label>
+      <Label style={styles.group}>{t.alerts}</Label>
       <Glass style={styles.card}>
-        <Row title="New free games" sub="The moment one drops" line>
-          <Toggle label="New free games" value={settings.newGameAlerts} onChange={() => toggleAlert('newGameAlerts')} />
+        <Row title={t.newGames} sub={t.newGamesSub} line>
+          <Toggle label={t.newGames} value={settings.newGameAlerts} onChange={() => toggleAlert('newGameAlerts')} />
         </Row>
-        <Row title="Ending soon" sub="3 hours before an unclaimed offer ends" line>
-          <Toggle label="Ending soon" value={settings.endingSoonReminders} onChange={() => toggleAlert('endingSoonReminders')} />
+        <Row title={t.endingSoon} sub={t.endingSoonSub} line>
+          <Toggle label={t.endingSoon} value={settings.endingSoonReminders} onChange={() => toggleAlert('endingSoonReminders')} />
         </Row>
-        <Row title="Free add-ons" sub="Extras that need the base game">
-          <Toggle label="Free add-ons" value={settings.addOnAlerts} onChange={() => toggleAlert('addOnAlerts')} />
+        <Row title={t.addOns} sub={t.addOnsSettingSub}>
+          <Toggle label={t.addOns} value={settings.addOnAlerts} onChange={() => toggleAlert('addOnAlerts')} />
         </Row>
       </Glass>
-      {!canUsePush ? <Text style={styles.hint}>New-game alerts need the installed SteamSnag app on Android, not Expo Go.</Text> : null}
+      {!canUsePush ? <Text style={styles.hint}>{t.expoGoHint}</Text> : null}
 
-      <Label style={styles.group}>Stores to watch</Label>
+      <Label style={styles.group}>{t.storesToWatch}</Label>
       <Glass style={styles.card}>
         {STORES.map((s, i) => (
           <Row
@@ -74,86 +83,141 @@ export default function SettingsScreen() {
         ))}
       </Glass>
 
-      <Label style={styles.group}>Playable for now</Label>
+      <Label style={styles.group}>{t.moreWays}</Label>
       <Glass style={styles.card}>
-        {TEMPORARY.map((t, i) => (
-          <Row key={t.id} title={t.title} sub={t.sub} line={i < TEMPORARY.length - 1}>
-            <Toggle label={t.title} value={settings.temporary[t.id]} onChange={() => toggleTemporary(t.id)} />
+        {sources.map((s, i) => (
+          <Row key={s.id} title={s.title} sub={s.sub} line={i < sources.length - 1}>
+            <Toggle label={s.title} value={!!settings.temporary[s.id]} onChange={() => toggleTemporary(s.id)} />
           </Row>
         ))}
       </Glass>
-      <Text style={styles.hint}>These aren&apos;t yours to keep, so they stay in their own section and never count as savings.</Text>
+      <Text style={styles.hint}>{t.moreWaysHint}</Text>
 
       {canAddWidgets ? (
         <>
-          <Label style={styles.group}>Home screen widgets</Label>
+          <Label style={styles.group}>{t.widgets}</Label>
           <Glass style={styles.card}>
             {WIDGETS.map((w, i) => (
-              <Row key={w.name} title={w.title} sub={w.sub} line={i < WIDGETS.length - 1}>
+              <Row key={w.name} title={t[w.title]} sub={t[w.sub]} line={i < WIDGETS.length - 1}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={`Add the ${w.title} widget`}
+                  accessibilityLabel={t.addWidget(t[w.title])}
                   hitSlop={8}
                   onPress={async () => {
                     tap();
                     setCantAdd(!(await addWidget(w.name)));
                   }}
                   style={({ pressed }) => [styles.add, pressed && { opacity: 0.7 }]}>
-                  <Text style={styles.addText}>Add</Text>
+                  <Text style={styles.addText}>{t.add}</Text>
                 </Pressable>
               </Row>
             ))}
           </Glass>
           <Text style={styles.hint}>
             {cantAdd
-              ? "Your home screen can't add widgets from here. Hold an empty spot on it, choose Widgets, then SteamSnag."
-              : 'They refresh about once an hour. Resize one to fit more games.'}
+              ? t.cantAddWidget
+              : t.widgetsHint}
           </Text>
         </>
       ) : null}
 
-      <Label style={styles.group}>Region</Label>
-      <Glass style={styles.card}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: pickRegion }}
-          onPress={() => {
-            tap();
-            setPickRegion((v) => !v);
-          }}>
-          <Row title={`${region.name}${region.currency ? ` · ${region.currency}` : ''}`} sub="Free offers can differ by country" line={pickRegion}>
-            <View style={{ transform: [{ rotate: pickRegion ? '90deg' : '0deg' }] }}>
-              <ChevronRight color={C.muted} />
-            </View>
-          </Row>
-        </Pressable>
-        {pickRegion
-          ? regions.map((r, i) => (
-              <Pressable
-                key={r.id}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: r.id === settings.region }}
-                onPress={() => {
-                  tap();
-                  updateSettings({ region: r.id });
-                  setPickRegion(false);
-                }}>
-                <Row title={`${r.name} · ${r.currency}`} line={i < regions.length - 1}>
-                  {r.id === settings.region ? <CheckIcon color={C.lime} /> : null}
-                </Row>
-              </Pressable>
-            ))
-          : null}
-      </Glass>
+      <Label style={styles.group}>{t.region}</Label>
+      <Picker
+        title={`${regionName(region)}${region.currency ? ` · ${region.currency}` : ''}`}
+        sub={t.regionSub}
+        open={picking === 'region'}
+        onToggle={() => setPicking((p) => (p === 'region' ? null : 'region'))}
+        options={regions.map((r) => ({ id: r.id, name: `${regionName(r)} · ${r.currency}` }))}
+        value={settings.region}
+        onPick={(id) => {
+          updateSettings({ region: id });
+          setPicking(null);
+        }}
+      />
 
-      <Text style={styles.about}>SteamSnag {APP_VERSION} · No account, no ads</Text>
-      <Text style={[styles.about, { marginTop: 4 }]}>Opening the app adds one anonymous visit to today&apos;s count.</Text>
+      <Label style={styles.group}>{t.language}</Label>
+      <Picker
+        title={languages.find((l) => l.id === settings.language)?.name ?? t.phoneLanguage}
+        sub={t.languageSub}
+        open={picking === 'language'}
+        onToggle={() => setPicking((p) => (p === 'language' ? null : 'language'))}
+        options={languages}
+        value={settings.language}
+        onPick={(id) => {
+          updateSettings({ language: id });
+          setPicking(null);
+        }}
+      />
+
+      {DISCORD_URL ? (
+        <Glass style={[styles.card, { marginTop: 22 }]}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => {
+              tap();
+              Linking.openURL(DISCORD_URL).catch(() => {});
+            }}>
+            <Row title={t.discord} sub={t.discordSub}>
+              <ExternalIcon color={C.muted} />
+            </Row>
+          </Pressable>
+        </Glass>
+      ) : null}
+
+      <Text style={styles.about}>{t.about(APP_VERSION)}</Text>
+      <Text style={[styles.about, { marginTop: 4 }]}>{t.countNote}</Text>
       {Platform.OS !== 'web' ? (
         <Text style={styles.aboutLink} onPress={() => Linking.openSettings()}>
-          Notification settings
+          {t.notificationSettings}
         </Text>
       ) : null}
     </ScrollView>
+  );
+}
+
+/** One row that opens into a list to choose from. */
+function Picker<Id extends string>(props: {
+  title: string;
+  sub: string;
+  open: boolean;
+  onToggle: () => void;
+  options: { id: Id; name: string }[];
+  value: Id;
+  onPick: (id: Id) => void;
+}) {
+  const { title, sub, open, onToggle, options, value, onPick } = props;
+  return (
+    <Glass style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => {
+          tap();
+          onToggle();
+        }}>
+        <Row title={title} sub={sub} line={open}>
+          <View style={{ transform: [{ rotate: open ? '90deg' : '0deg' }] }}>
+            <ChevronRight color={C.muted} />
+          </View>
+        </Row>
+      </Pressable>
+      {open
+        ? options.map((o, i) => (
+            <Pressable
+              key={o.id}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: o.id === value }}
+              onPress={() => {
+                tap();
+                onPick(o.id);
+              }}>
+              <Row title={o.name} line={i < options.length - 1}>
+                {o.id === value ? <CheckIcon color={C.lime} /> : null}
+              </Row>
+            </Pressable>
+          ))
+        : null}
+    </Glass>
   );
 }
 

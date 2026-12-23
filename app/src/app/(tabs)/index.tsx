@@ -1,30 +1,44 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AddOnRow, GameRow, HeroCard, MissedRow, openGame, PosterCard } from '@/components/game';
+import { AddOnRow, GameRow, GameTile, HeroCard, MissedRow, openGame, PosterCard } from '@/components/game';
 import { ChevronRight, SnagMark } from '@/components/icons';
 import { TAB_BAR_SPACE } from '@/components/tab-bar';
 import { Glass, H1, Label, tap, Wordmark } from '@/components/ui';
 import { UpdateCard } from '@/components/update-card';
 import { isAddOn } from '@/lib/live';
-import { useApp } from '@/lib/store';
+import { useApp, useT } from '@/lib/store';
 import { C, F } from '@/lib/theme';
 import { ago, formatValue } from '@/lib/time';
+import type { Game } from '@/lib/types';
 
 // Long lists fold to this many, but never just to hide a single row.
 const ADD_ONS_SHOWN = 3;
+// From this many full games on, those after the first become a grid of covers.
+const GRID_FROM = 3;
+const RAIL_MAX = 12;
+const PAGE = 20;
+const GAP = 12;
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
-  const { live, temporary, missed, feedStatus, feedSource, refresh, feed, stats, hereToday } = useApp();
+  const { live, temporary, missed, feedStatus, feedSource, refresh, feed, stats, hereToday, t } = useApp();
+  const { width } = useWindowDimensions();
   const [refreshing, setRefreshing] = useState(false);
   const [allAddOns, setAllAddOns] = useState(false);
   const games = live.filter((g) => !isAddOn(g));
   const addOns = live.filter(isAddOn);
   const canFold = addOns.length > ADD_ONS_SHOWN + 1;
   const shownAddOns = allAddOns || !canFold ? addOns : addOns.slice(0, ADD_ONS_SHOWN);
+
+  const rest = games.slice(1);
+  // Two covers per row; a leftover one would leave a hole, so it stays a row.
+  const tiles = games.length >= GRID_FROM ? rest.slice(0, rest.length - (rest.length % 2)) : [];
+  const rows = rest.slice(tiles.length);
+  const tileWidth = Math.floor((width - PAGE * 2 - GAP) / 2);
+  const visitors = hereToday ? hereToday.toLocaleString(t.locale) : null;
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -41,10 +55,10 @@ export default function HomeScreen() {
         <Wordmark />
         <View
           accessible
-          accessibilityLabel={hereToday ? `${hereToday} people opened SteamSnag in the last 24 hours` : undefined}
+          accessibilityLabel={visitors ? t.hereTodayLong(visitors) : undefined}
           style={[styles.livePill, live.length === 0 && { backgroundColor: 'rgba(255,255,255,0.05)' }]}>
           <View style={[styles.dot, live.length === 0 && { backgroundColor: C.muted }]} />
-          <Text style={[styles.liveText, live.length === 0 && { color: C.muted }]}>{hereToday ? `${String(hereToday).replace(/\B(?=(\d{3})+$)/g, ',')} here today` : live.length ? 'Live' : 'Watching'}</Text>
+          <Text style={[styles.liveText, live.length === 0 && { color: C.muted }]}>{visitors ? t.hereToday(visitors) : live.length ? t.live : t.watching}</Text>
         </View>
       </View>
 
@@ -52,7 +66,7 @@ export default function HomeScreen() {
 
       {feedSource === 'sample' || feedSource === 'cache' ? (
         <Text style={styles.notice}>
-          {feedSource === 'sample' ? 'Showing sample games until the live feed is set up.' : 'Offline. Showing the last games we saw.'}
+          {feedSource === 'sample' ? t.sampleNotice : t.offlineNotice}
         </Text>
       ) : null}
 
@@ -62,18 +76,25 @@ export default function HomeScreen() {
         </View>
       ) : feedStatus === 'error' ? (
         <View style={styles.center}>
-          <H1 style={{ fontSize: 22, textAlign: 'center' }}>Couldn&apos;t reach the feed</H1>
-          <Text style={styles.sub}>Check your connection, then pull down to try again.</Text>
+          <H1 style={{ fontSize: 22, textAlign: 'center' }}>{t.feedError}</H1>
+          <Text style={styles.sub}>{t.feedErrorSub}</Text>
         </View>
       ) : games.length ? (
         <>
-          <H1 style={{ marginTop: 22 }}>Free right now</H1>
+          <H1 style={{ marginTop: 22 }}>{t.freeNow}</H1>
           <Text style={styles.sub}>
-            {games.length} {games.length === 1 ? 'game' : 'games'} you can keep forever
+            {t.gamesToKeep(games.length)}
           </Text>
           <View style={{ gap: 12 }}>
             <HeroCard game={games[0]} />
-            {games.slice(1).map((g) => (
+            {tiles.length ? (
+              <View style={styles.grid}>
+                {tiles.map((g) => (
+                  <GameTile key={g.id} game={g} width={tileWidth} />
+                ))}
+              </View>
+            ) : null}
+            {rows.map((g) => (
               <GameRow key={g.id} game={g} />
             ))}
           </View>
@@ -82,18 +103,18 @@ export default function HomeScreen() {
         <Glass style={styles.noGames}>
           <SnagMark size={24} color={C.lime} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.noGamesTitle}>No full games free right now</Text>
-            <Text style={styles.statLabel}>We&apos;re watching for the next one. There are free add-ons below.</Text>
+            <Text style={[styles.noGamesTitle, { fontFamily: t.headingFont }]}>{t.noGames}</Text>
+            <Text style={styles.statLabel}>{t.noGamesSub}</Text>
           </View>
         </Glass>
       ) : (
-        <EmptyState lastDrop={missed[0]?.title} lastDropWhen={missed[0]?.endedAt} yearCount={stats.year.games.length} yearValue={formatValue(stats.year.cents, stats.currency)} onLastDrop={() => missed[0] && openGame(missed[0].id)} />
+        <EmptyState lastDrop={missed[0]?.title} lastDropWhen={missed[0]?.endedAt} yearCount={stats.year.games.length} yearValue={formatValue(stats.year.cents, stats.currency, t)} onLastDrop={() => missed[0] && openGame(missed[0].id)} />
       )}
 
       {addOns.length > 0 && feedStatus === 'ready' ? (
         <View style={{ marginTop: 26 }}>
           <View style={styles.sectionHead}>
-            <H1 style={{ fontSize: 20 }}>Free add-ons</H1>
+            <H1 style={{ fontSize: 20 }}>{t.addOns}</H1>
             {canFold ? (
               <Text
                 accessibilityRole="button"
@@ -103,11 +124,11 @@ export default function HomeScreen() {
                   setAllAddOns((v) => !v);
                 }}
                 style={[styles.seeAll, styles.seeAllTap]}>
-                {allAddOns ? 'Show fewer' : `See all ${addOns.length}`}
+                {allAddOns ? t.showFewer : t.seeAllCount(addOns.length)}
               </Text>
             ) : null}
           </View>
-          <Text style={[styles.sub, { marginTop: 0, marginBottom: 14 }]}>You need the base game to use these</Text>
+          <Text style={[styles.sub, { marginTop: 0, marginBottom: 14 }]}>{t.addOnsSub}</Text>
           <Glass style={{ paddingHorizontal: 14 }}>
             {shownAddOns.map((g, i) => (
               <AddOnRow key={g.id} game={g} last={i === shownAddOns.length - 1} />
@@ -116,24 +137,19 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      {temporary.length > 0 && feedStatus === 'ready' ? (
-        <View style={{ marginTop: 26 }}>
-          <H1 style={{ fontSize: 20 }}>Playable for now</H1>
-          <Text style={[styles.sub, { marginBottom: 14 }]}>Not yours to keep</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.railBody}>
-            {temporary.slice(0, 12).map((g) => (
-              <PosterCard key={g.id} game={g} />
-            ))}
-          </ScrollView>
-        </View>
+      {feedStatus === 'ready' ? (
+        <>
+          <PosterRail title={t.withPrime} sub={t.withPrimeSub} games={temporary.filter((g) => g.store === 'luna')} />
+          <PosterRail title={t.playable} sub={t.notYours} games={temporary.filter((g) => g.store !== 'luna')} />
+        </>
       ) : null}
 
       {live.length > 0 && missed.length > 0 ? (
         <View style={{ marginTop: 22 }}>
           <View style={styles.sectionHead}>
-            <Label style={{ fontSize: 13 }}>Recently missed</Label>
+            <Label style={{ fontSize: 13 }}>{t.recentlyMissed}</Label>
             <Link href="/library" style={styles.seeAll}>
-              See all
+              {t.seeAll}
             </Link>
           </View>
           {missed.slice(0, 3).map((g, i, arr) => (
@@ -142,12 +158,56 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      {feed && feedSource === 'network' ? <Text style={styles.updated}>Checked by SteamSnag · updated {ago(feed.updatedAt)}</Text> : null}
+      {feed && feedSource === 'network' ? <Text style={styles.updated}>{t.checked(ago(feed.updatedAt, t))}</Text> : null}
     </ScrollView>
   );
 }
 
+// Covers to swipe through. A long list can be opened up into a grid.
+function PosterRail({ title, sub, games }: { title: string; sub: string; games: Game[] }) {
+  const t = useT();
+  const { width } = useWindowDimensions();
+  const [open, setOpen] = useState(false);
+  if (!games.length) return null;
+  const columns = Math.max(3, Math.floor((width - PAGE * 2) / 140));
+  const posterWidth = Math.floor((width - PAGE * 2 - GAP * (columns - 1)) / columns);
+  return (
+    <View style={{ marginTop: 26 }}>
+      <View style={styles.sectionHead}>
+        <H1 style={{ fontSize: 20, flexShrink: 1 }}>{title}</H1>
+        {games.length > RAIL_MAX ? (
+          <Text
+            accessibilityRole="button"
+            accessibilityState={{ expanded: open }}
+            onPress={() => {
+              tap();
+              setOpen((v) => !v);
+            }}
+            style={[styles.seeAll, styles.seeAllTap]}>
+            {open ? t.showFewer : t.seeAllCount(games.length)}
+          </Text>
+        ) : null}
+      </View>
+      <Text style={[styles.sub, { marginTop: 0, marginBottom: 14 }]}>{sub}</Text>
+      {open ? (
+        <View style={[styles.grid, { rowGap: 18 }]}>
+          {games.map((g) => (
+            <PosterCard key={g.id} game={g} width={posterWidth} />
+          ))}
+        </View>
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.rail} contentContainerStyle={styles.railBody}>
+          {games.slice(0, RAIL_MAX).map((g) => (
+            <PosterCard key={g.id} game={g} />
+          ))}
+        </ScrollView>
+      )}
+    </View>
+  );
+}
+
 function EmptyState(props: { lastDrop?: string; lastDropWhen?: string; yearCount: number; yearValue: string; onLastDrop: () => void }) {
+  const t = useT();
   return (
     <View>
       <View style={styles.radar}>
@@ -158,28 +218,28 @@ function EmptyState(props: { lastDrop?: string; lastDropWhen?: string; yearCount
           <SnagMark size={28} color={C.lime} />
         </Glass>
       </View>
-      <H1 style={{ fontSize: 24, textAlign: 'center' }}>Nothing free right now</H1>
+      <H1 style={{ fontSize: 24, textAlign: 'center' }}>{t.nothingFree}</H1>
       <Text style={[styles.sub, { textAlign: 'center', marginHorizontal: 24, fontSize: 15, lineHeight: 23 }]}>
-        We&apos;ll ping you the second a paid game drops to free.
+        {t.nothingFreeSub}
       </Text>
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 14 }}>
         <Glass style={styles.stat}>
           <Text style={[styles.statNum, { color: C.lime }]}>{props.yearCount}</Text>
-          <Text style={styles.statLabel}>Games snagged this year</Text>
+          <Text style={styles.statLabel}>{t.snaggedThisYear}</Text>
         </Glass>
         <Glass style={styles.stat}>
           <Text style={styles.statNum}>{props.yearValue}</Text>
-          <Text style={styles.statLabel}>Worth of games, free</Text>
+          <Text style={styles.statLabel}>{t.worthFree}</Text>
         </Glass>
       </View>
       {props.lastDrop ? (
         <Pressable onPress={props.onLastDrop} accessibilityRole="button">
           <Glass style={styles.lastDrop}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.statLabel}>Last drop</Text>
+              <Text style={styles.statLabel}>{t.lastDrop}</Text>
               <Text style={styles.lastDropText} numberOfLines={1}>
                 {props.lastDrop}
-                {props.lastDropWhen ? ` · ${ago(props.lastDropWhen)}` : ''}
+                {props.lastDropWhen ? ` · ${ago(props.lastDropWhen, t)}` : ''}
               </Text>
             </View>
             <ChevronRight color={C.muted} />
@@ -198,9 +258,10 @@ const styles = StyleSheet.create({
   notice: { fontFamily: F.text, fontSize: 12, color: C.amber, marginTop: 12 },
   sub: { fontFamily: F.text, fontSize: 14, color: C.muted, marginTop: 4, marginBottom: 18 },
   center: { paddingVertical: 120, alignItems: 'center', gap: 8 },
-  rail: { marginHorizontal: -20 },
-  railBody: { paddingHorizontal: 20, gap: 12 },
-  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: GAP, rowGap: 20, marginVertical: 6 },
+  rail: { marginHorizontal: -PAGE },
+  railBody: { paddingHorizontal: PAGE, gap: GAP },
+  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 4 },
   seeAll: { fontFamily: F.textMedium, fontSize: 13, color: C.lime },
   seeAllTap: { paddingVertical: 10, paddingLeft: 16, marginVertical: -10 },
   noGames: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, marginTop: 22 },

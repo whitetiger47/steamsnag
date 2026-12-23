@@ -1,19 +1,29 @@
+import type { Language } from './i18n';
+
 export type StoreId = 'steam' | 'epic' | 'gog';
 
-/** Where play-for-now games come from. */
-export type TemporaryId = 'steam' | 'gamepass';
+/** The opt-in sources: games to play for now, or with a membership. "gamepass" is PC Game Pass. */
+export type TemporaryId = 'steam' | 'gamepass' | 'essential' | 'premium' | 'ultimate' | 'luna';
+
+export type PlanId = 'pc' | 'essential' | 'premium' | 'ultimate';
 
 export type Game = {
   id: string;
-  store: StoreId | TemporaryId;
-  /** Playable for now, not yours to keep. Never claimed, missed or counted as savings. */
+  /** "xbox" is a Game Pass game that isn't on PC Game Pass. */
+  store: StoreId | 'gamepass' | 'xbox' | 'luna';
+  /** Playable for now, or only with a membership. Never claimed, missed or counted as savings. */
   temporary?: boolean;
   title: string;
   kind: 'game' | 'dlc' | 'other';
   baseGame: string | null;
   description: string | null;
   image: string | null;
-  /** Tall 2:3 cover, only on temporary games. */
+  /** The Game Pass plans that include it, and what it can be played on. */
+  plans?: PlanId[];
+  devices?: ('pc' | 'console')[];
+  /** Where a Luna game ends up once claimed, e.g. "GOG". */
+  claimedOn?: string | null;
+  /** Tall cover, when the store has one. */
   poster?: string | null;
   url: string;
   originalPrice: string | null;
@@ -45,7 +55,9 @@ export type Settings = {
   /** Alerts and reminders for add-ons too. */
   addOnAlerts: boolean;
   stores: Record<StoreId, boolean>;
-  temporary: Record<TemporaryId, boolean>;
+  /** Sources added later are missing here until the user turns them on. */
+  temporary: Partial<Record<TemporaryId, boolean>>;
+  language: Language | 'auto';
   region: string;
 };
 

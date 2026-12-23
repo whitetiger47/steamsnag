@@ -3,6 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 
+import { useT } from '@/lib/store';
 import { C, F, R } from '@/lib/theme';
 import { CheckIcon } from './icons';
 
@@ -51,10 +52,11 @@ export function GlossButton({
 }
 
 export function ClaimToggle({ claimed, onPress, size = 48 }: { claimed: boolean; onPress: () => void; size?: number }) {
+  const t = useT();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={claimed ? 'Claimed. Tap to undo' : 'Mark as claimed'}
+      accessibilityLabel={claimed ? t.undoClaimed : t.markClaimed}
       accessibilityState={{ checked: claimed }}
       onPress={() => {
         tap();
@@ -128,7 +130,8 @@ export function Wordmark({ size = 18 }: { size?: number }) {
 }
 
 export function H1({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
-  return <Text style={[styles.h1, style]}>{children}</Text>;
+  const { headingFont } = useT();
+  return <Text style={[styles.h1, { fontFamily: headingFont }, style]}>{children}</Text>;
 }
 
 export function Label({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {

@@ -1,10 +1,18 @@
-// Paid games you can play for now but don't get to keep: Steam free weekends and new PC Game Pass games.
+// Paid games you can play for now but don't get to keep: Steam free weekends and new Game Pass games.
 // They live in the feed's own "temporary" list, never next to the free-to-keep ones.
 import { get, formatMoney, sleep } from '../http.js';
+import { steamAsset } from './steam.js';
 
-const STEAM_ASSETS = 'https://shared.akamai.steamstatic.com/store_item_assets/';
-const PC_RECENTLY_ADDED = '163cdff5-442e-4957-97f5-1050a3546511'; // Game Pass list id
-const GAME_PASS_MAX = 20;
+const RECENTLY_ADDED = '06323672-b8c8-43cc-b0de-32d5a9834749'; // Game Pass list id
+const GAME_PASS_MAX = 20; // per plan and device
+const CONSOLES = 'ConsoleGen8;ConsoleGen9';
+// Microsoft's own ids for each plan, and what it can be played on.
+export const PLANS = {
+  pc: { id: 'cfq7ttc0kgq8', on: ['pc'] },
+  essential: { id: 'cfq7ttc0k5dj', on: [CONSOLES, 'pc'] },
+  premium: { id: 'cfq7ttc0p85b', on: [CONSOLES, 'pc'] },
+  ultimate: { id: 'cfq7ttc0khs0', on: [CONSOLES, 'pc'] },
+};
 
 export async function fetchSteamWeekends(region) {
   const input = {
@@ -53,20 +61,31 @@ export function isPlayable(html, appId) {
   return html.includes(`steam://run/${appId}'`) || /free weekend|play for free/i.test(html);
 }
 
-function steamAsset(assets, name) {
-  if (!assets?.asset_url_format || !assets[name]) return null;
-  return STEAM_ASSETS + assets.asset_url_format.replace('${FILENAME}', assets[name]);
-}
-
+// New games on every Game Pass plan. A game is listed once, with the plans that include it.
 export async function fetchGamePass(region) {
   const market = region.epic; // the same two-letter country codes
-  const list = await get(`https://catalog.gamepass.com/sigls/v2?id=${PC_RECENTLY_ADDED}&language=en-us&market=${market}`);
-  const ids = list.map((x) => x.id).filter(Boolean).slice(0, GAME_PASS_MAX);
-  if (!ids.length) throw new Error('Game Pass returned no games');
-  const { Products = [] } = await get(
-    `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${ids.join(',')}&market=${market}&languages=en-us`
+  const lists = await Promise.all(
+    Object.entries(PLANS).flatMap(([plan, { id, on }]) =>
+      on.map(async (device) => {
+        const list = await get(
+          `https://catalog.gamepass.com/sigls/v3?id=${RECENTLY_ADDED}&language=en-us&market=${market}` +
+            `&platformContext=${encodeURIComponent(device)}&subscriptionContext=${id}`
+        );
+        const ids = list.map((x) => x.id).filter(Boolean).slice(0, GAME_PASS_MAX);
+        // One missing list would look like games leaving a plan, so keep what we had instead.
+        if (!ids.length) throw new Error(`Game Pass returned no games for ${plan}`);
+        return { plan, device: device === 'pc' ? 'pc' : 'console', ids };
+      })
+    )
   );
-  const byId = new Map(Products.map((p) => [p.ProductId, p]));
+  const ids = [...new Set(lists.flatMap((l) => l.ids))];
+  const byId = new Map();
+  for (let i = 0; i < ids.length; i += 20) {
+    const { Products = [] } = await get(
+      `https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=${ids.slice(i, i + 20).join(',')}&market=${market}&languages=en-us`
+    );
+    for (const p of Products) byId.set(p.ProductId, p);
+  }
 
   const games = [];
   for (const id of ids) {
@@ -79,10 +98,15 @@ export async function fetchGamePass(region) {
       .filter((p) => p?.CurrencyCode === region.currency);
     const cents = Math.round(Math.max(0, ...prices.map((p) => p.MSRP || 0)) * 100);
     if (!cents) continue; // free for everyone, so Game Pass adds nothing
+    const on = lists.filter((l) => l.ids.includes(id));
+    const plans = Object.keys(PLANS).filter((p) => on.some((l) => l.plan === p));
     games.push({
       id: `gamepass:${id}`,
-      store: 'gamepass',
+      // App versions before 1.3 only know "gamepass", meaning PC Game Pass. They ignore "xbox".
+      store: plans.includes('pc') ? 'gamepass' : 'xbox',
       temporary: true,
+      plans,
+      devices: ['pc', 'console'].filter((d) => on.some((l) => l.device === d)),
       title: info.ProductTitle.trim(),
       kind: byId.get(id).ProductType === 'Durable' ? 'dlc' : 'game',
       baseGame: null,
@@ -96,7 +120,24 @@ export async function fetchGamePass(region) {
       endsAt: null,
     });
   }
-  return games;
+  return { games: mergeEditions(games), lists };
+}
+
+// Xbox sells some games separately for PC and console, e.g. "DOOM (PC)" and "DOOM". Those become one entry.
+export function mergeEditions(games) {
+  const byTitle = new Map();
+  for (const g of games) {
+    const key = `${g.kind} ${g.title.replace(/\((pc|windows|xbox[^)]*)\)/gi, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '')}`;
+    const same = byTitle.get(key);
+    if (!same) {
+      byTitle.set(key, { ...g });
+      continue;
+    }
+    same.plans = Object.keys(PLANS).filter((p) => same.plans.includes(p) || g.plans.includes(p));
+    same.devices = ['pc', 'console'].filter((d) => same.devices.includes(d) || g.devices.includes(d));
+    if (g.store === 'gamepass' && same.store !== 'gamepass') Object.assign(same, { id: g.id, store: g.store, url: g.url, title: g.title });
+  }
+  return [...byTitle.values()];
 }
 
 function xboxImage(images = [], order, width) {
@@ -108,7 +149,11 @@ function xboxImage(images = [], order, width) {
 }
 
 // Game Pass adds new games at the top, so anything below every game we knew has only slid into view.
-export function newlyAdded(list, known) {
-  const lastKnown = list.findLastIndex((g) => known.has(g.id));
-  return list.filter((g, i) => !known.has(g.id) && i < lastKnown);
+export function newlyAdded(games, lists, known) {
+  const isNew = (id) =>
+    lists.some(({ ids }) => {
+      const at = ids.indexOf(id);
+      return at >= 0 && at < ids.findLastIndex((x) => known.has(`gamepass:${x}`));
+    });
+  return games.filter((g) => !known.has(g.id) && isNew(g.id.slice('gamepass:'.length)));
 }

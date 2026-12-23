@@ -3,7 +3,7 @@ import type { ComponentRef, ReactNode, Ref } from 'react';
 import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { addOnLine, isAddOn } from '@/lib/live';
-import type { Savings } from '@/lib/store';
+import { useT, type Savings } from '@/lib/store';
 import { ART, C, F, STORE_NAMES } from '@/lib/theme';
 import { formatValue, roughlyLeft, shortDate } from '@/lib/time';
 import type { Game } from '@/lib/types';
@@ -49,7 +49,8 @@ function Brand({ note }: { note: string }) {
   );
 }
 
-export function SavedCard({ ref, width, savings, currency, period }: { ref: CardRef; width: number; savings: Savings; currency: string; period: string }) {
+export function SavedCard({ ref, width, savings, currency, year }: { ref: CardRef; width: number; savings: Savings; currency: string; year: number | null }) {
+  const t = useT();
   const { games, cents, unpriced } = savings;
   // Priciest first, so the covers people recognise come up.
   const covers = [...games].sort((a, b) => b.originalCents - a.originalCents).slice(0, COVERS);
@@ -57,15 +58,15 @@ export function SavedCard({ ref, width, savings, currency, period }: { ref: Card
   const room = width - SAVED_PADDING * 2;
   const coverWidth = covers.length === 1 ? room : (room - COVER_GAP) / 2;
   const coverSize = { width: coverWidth, height: (coverWidth * 215) / 460, borderRadius: 10 };
-  const count = `${games.length} ${games.length === 1 ? 'game' : 'games'}`;
+  const count = t.games(games.length);
   return (
     <Card ref={ref} width={width}>
       <View style={styles.savedBody}>
-        <Text style={styles.lead}>I&apos;ve snagged</Text>
+        <Text style={[styles.lead, { fontFamily: t.headingFont }]}>{t.iveSnagged}</Text>
         <Text style={[styles.amount, { fontSize: width * 0.23, lineHeight: width * 0.28 }]} numberOfLines={1} adjustsFontSizeToFit>
-          {cents ? formatValue(cents, currency) + (unpriced ? '+' : '') : count}
+          {cents ? formatValue(cents, currency, t) + (unpriced ? '+' : '') : count}
         </Text>
-        <Text style={styles.lead}>{cents ? `of games for free ${period}` : `for free ${period}`}</Text>
+        <Text style={[styles.lead, { fontFamily: t.headingFont }]}>{cents ? t.ofGamesFree(year) : t.forFree(year)}</Text>
         <View style={styles.covers}>
           {covers.map((g) => (
             <CardArt key={g.id} game={g} style={coverSize} />
@@ -74,16 +75,17 @@ export function SavedCard({ ref, width, savings, currency, period }: { ref: Card
         {cents ? (
           <Text style={styles.count}>
             {count}
-            {games.length > covers.length ? `, including these ${covers.length}` : ''}
+            {games.length > covers.length ? t.includingThese(covers.length) : ''}
           </Text>
         ) : null}
       </View>
-      <Brand note="Free PC games, the moment they drop" />
+      <Brand note={t.tagline} />
     </Card>
   );
 }
 
 export function DropCard({ ref, width, game, now }: { ref: CardRef; width: number; game: Game; now: number }) {
+  const t = useT();
   const left = game.endsAt ? new Date(game.endsAt).getTime() - now : null;
   return (
     <Card ref={ref} width={width}>
@@ -91,24 +93,24 @@ export function DropCard({ ref, width, game, now }: { ref: CardRef; width: numbe
       <CardArt game={game} style={{ height: (width * 215) / 460 }} />
       <View style={styles.dropBody}>
         <View style={{ flexDirection: 'row', gap: 6 }}>
-          <Chip label={`Free on ${STORE_NAMES[game.store]}`} tone="lime" />
-          <Chip label={left === null ? 'Limited time' : roughlyLeft(left)} tone="amber" />
+          <Chip label={t.freeOn(STORE_NAMES[game.store])} tone="lime" />
+          <Chip label={left === null ? t.limitedTime : roughlyLeft(left, t)} tone="amber" />
         </View>
         <Text style={styles.dropTitle} numberOfLines={2} adjustsFontSizeToFit>
           {game.title}
         </Text>
         {isAddOn(game) ? (
           <Text style={styles.addOn} numberOfLines={1}>
-            {addOnLine(game)}
+            {addOnLine(game, t)}
           </Text>
         ) : null}
         <View style={styles.priceRow}>
-          <Text style={styles.free}>Free</Text>
+          <Text style={[styles.free, { fontFamily: t.headingFont }]}>{t.free}</Text>
           {game.originalPrice ? <Text style={styles.was}>{game.originalPrice}</Text> : null}
         </View>
-        <Text style={styles.count}>{game.endsAt ? `Claim by ${shortDate(game.endsAt)} and keep it forever` : 'Claim it now and keep it forever'}</Text>
+        <Text style={styles.count}>{game.endsAt ? t.claimBy(shortDate(game.endsAt, t)) : t.claimNow}</Text>
       </View>
-      <Brand note="Free PC games, the moment they drop" />
+      <Brand note={t.tagline} />
     </Card>
   );
 }

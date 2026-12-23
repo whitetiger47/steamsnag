@@ -14,48 +14,48 @@ import type { Game } from '@/lib/types';
 
 export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
-  const { claimed, missed, stats } = useApp();
+  const { claimed, missed, stats, t } = useApp();
   const [tab, setTab] = useState<'claimed' | 'missed'>('claimed');
   const items: (Game & { when: string })[] =
     tab === 'claimed'
-      ? claimed.map((g) => ({ ...g, when: `Claimed ${shortDate(g.claimedAt)}` }))
-      : missed.map((g) => ({ ...g, when: `Ended ${shortDate(g.endedAt ?? g.endsAt ?? g.firstSeen)}` }));
+      ? claimed.map((g) => ({ ...g, when: t.claimedDate(shortDate(g.claimedAt, t)) }))
+      : missed.map((g) => ({ ...g, when: t.endedDate(shortDate(g.endedAt ?? g.endsAt ?? g.firstSeen, t)) }));
 
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: C.ground }}
       contentContainerStyle={{ paddingTop: insets.top + 16, paddingHorizontal: 20, paddingBottom: TAB_BAR_SPACE + insets.bottom }}>
-      <H1 style={{ marginBottom: 16 }}>Your library</H1>
+      <H1 style={{ marginBottom: 16 }}>{t.yourLibrary}</H1>
 
       <Glass radius={20} style={styles.stats}>
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={styles.saved} numberOfLines={1} adjustsFontSizeToFit>
-            {formatValue(stats.year.cents, stats.currency)}
+            {formatValue(stats.year.cents, stats.currency, t)}
           </Text>
-          <Text style={styles.savedLabel}>of games snagged this year</Text>
+          <Text style={styles.savedLabel}>{t.ofGamesThisYear}</Text>
           <Text style={styles.savedMeta}>
-            {claimed.length} snagged in total · {stats.missedCount} missed
+            {t.totals(claimed.length, stats.missedCount)}
           </Text>
         </View>
         {claimed.length ? (
-          <IconButton label="Share what you've saved" onPress={() => router.push('/share')}>
+          <IconButton label={t.shareSaved} onPress={() => router.push('/share')}>
             <ShareIcon color={C.lime} />
           </IconButton>
         ) : null}
       </Glass>
 
       <Glass radius={14} style={styles.segment}>
-        {(['claimed', 'missed'] as const).map((t) => (
+        {(['claimed', 'missed'] as const).map((id) => (
           <Pressable
-            key={t}
+            key={id}
             accessibilityRole="tab"
-            accessibilityState={{ selected: tab === t }}
+            accessibilityState={{ selected: tab === id }}
             onPress={() => {
               tap();
-              setTab(t);
+              setTab(id);
             }}
-            style={[styles.segBtn, tab === t && styles.segOn]}>
-            <Text style={[styles.segText, { color: tab === t ? C.text : C.muted }]}>{t === 'claimed' ? 'Claimed' : 'Missed'}</Text>
+            style={[styles.segBtn, tab === id && styles.segOn]}>
+            <Text style={[styles.segText, { color: tab === id ? C.text : C.muted }]}>{id === 'claimed' ? t.claimed : t.missed}</Text>
           </Pressable>
         ))}
       </Glass>
@@ -63,8 +63,8 @@ export default function LibraryScreen() {
       {items.length === 0 ? (
         <Text style={styles.empty}>
           {tab === 'claimed'
-            ? 'Games you snag show up here. Tap the check on a free game to add it.'
-            : "Nothing missed in the last 30 days. Nice."}
+            ? t.emptyClaimed
+            : t.emptyMissed}
         </Text>
       ) : (
         items.map((g, i) => (

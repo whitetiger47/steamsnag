@@ -1,5 +1,6 @@
-// The names must match the widgets in app.config.js.
+// The names must match the widgets in app.config.js. Titles and descriptions are names of texts in lib/i18n.
 export const WIDGETS = [
-  { name: 'EndingSoon', title: 'Ending soon', sub: 'The free game that runs out first' },
-  { name: 'FreeNow', title: 'Free right now', sub: "Covers of everything you haven't claimed" },
+  { name: 'EndingSoon', title: 'endingSoon', sub: 'widgetSoon' },
+  { name: 'FreeNow', title: 'freeNow', sub: 'widgetFree' },
+  { name: 'GameCount', title: 'widgetCount', sub: 'widgetCountSub' },
 ] as const;

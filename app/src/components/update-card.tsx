@@ -9,21 +9,21 @@ import { Glass, tap } from './ui';
 
 /** "SteamSnag 1.2.0 is out", at the top of the Free screen until it's installed or closed. */
 export function UpdateCard() {
-  const { update, hideUpdate } = useApp();
+  const { update, hideUpdate, t } = useApp();
   const { label, sub, start } = useUpdateButton();
   if (!update || update.hidden) return null;
   return (
     <Glass style={styles.card}>
       <View style={styles.top}>
         <View style={{ flex: 1 }}>
-          <Text style={styles.title}>SteamSnag {update.version} is out</Text>
+          <Text style={[styles.title, { fontFamily: t.headingFont }]}>{t.updateOut(update.version)}</Text>
           <Text style={styles.sub} numberOfLines={3}>
-            {sub || update.notes || 'Your library and settings stay as they are.'}
+            {sub || update.notes || t.updateSafe}
           </Text>
         </View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Close the update message"
+          accessibilityLabel={t.closeUpdate}
           hitSlop={14}
           onPress={() => {
             tap();
@@ -40,15 +40,15 @@ export function UpdateCard() {
 
 /** The button's label, what to do after pressing it, and the press itself. */
 export function useUpdateButton() {
-  const { update } = useApp();
+  const { update, t } = useApp();
   const [state, setState] = useState<'idle' | 'started' | 'failed'>('idle');
   return {
-    label: state === 'started' ? 'Download again' : 'Update',
+    label: state === 'started' ? t.downloadAgain : t.update,
     sub:
       state === 'started'
-        ? 'Downloading in your browser. When it finishes, open the file and tap Update.'
+        ? t.downloading
         : state === 'failed'
-          ? "Couldn't open your browser. You can download it from steamsnag.app."
+          ? t.downloadFailed
           : '',
     start: () => {
       if (!update) return;

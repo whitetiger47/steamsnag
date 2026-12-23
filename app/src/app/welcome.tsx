@@ -4,12 +4,14 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BellIcon, CheckIcon, ChevronLeft, Logo, NoAdsIcon, NoUserIcon } from '@/components/icons';
+import { BellIcon, CheckIcon, ChevronLeft, ChevronRight, Logo, NoAdsIcon, NoUserIcon } from '@/components/icons';
 import { Glass, GlossButton, tap, Toggle } from '@/components/ui';
 import { requestPermission } from '@/lib/notifications';
+import { LANGUAGES, resolveLanguage } from '@/lib/i18n';
+import { temporarySources } from '@/lib/live';
 import { ALL_REGIONS, guessRegion } from '@/lib/region';
 import { useApp } from '@/lib/store';
-import { C, F, STORE_LONG_NAMES, TEMPORARY } from '@/lib/theme';
+import { C, F, STORE_LONG_NAMES } from '@/lib/theme';
 import type { StoreId, TemporaryId } from '@/lib/types';
 
 const STORES: StoreId[] = ['steam', 'epic', 'gog'];
@@ -17,19 +19,22 @@ const STEPS = 4;
 
 export default function WelcomeScreen() {
   const insets = useSafeAreaInsets();
-  const { finishOnboarding, updateSettings, regions: liveRegions } = useApp();
+  const { finishOnboarding, settings, updateSettings, regions: liveRegions, t } = useApp();
+  const sources = temporarySources(t);
+  const language = resolveLanguage(settings.language);
   const regions = liveRegions.length ? liveRegions : ALL_REGIONS;
 
   const [step, setStep] = useState(0);
+  const [pickLanguage, setPickLanguage] = useState(false);
   const [region, setRegion] = useState(() => guessRegion());
   const [stores, setStores] = useState<Record<StoreId, boolean>>({ steam: true, epic: true, gog: true });
-  const [temporary, setTemporary] = useState<Record<TemporaryId, boolean>>({ steam: false, gamepass: false });
+  const [temporary, setTemporary] = useState<Partial<Record<TemporaryId, boolean>>>({});
   const noStores = !STORES.some((s) => stores[s]);
 
   const done = async (askForAlerts: boolean) => {
     updateSettings({ region, stores, temporary });
     if (askForAlerts) {
-      const granted = await requestPermission();
+      const granted = await requestPermission(t);
       if (!granted) updateSettings({ endingSoonReminders: false });
     }
     finishOnboarding();
@@ -44,7 +49,7 @@ export default function WelcomeScreen() {
           {step > 0 ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Back"
+              accessibilityLabel={t.back}
               hitSlop={12}
               onPress={() => {
                 tap();
@@ -56,7 +61,7 @@ export default function WelcomeScreen() {
           ) : (
             <View style={styles.back} />
           )}
-          <View style={styles.dots} accessibilityLabel={`Step ${step + 1} of ${STEPS}`}>
+          <View style={styles.dots} accessibilityLabel={t.step(step + 1, STEPS)}>
             {Array.from({ length: STEPS }, (_, i) => (
               <View key={i} style={[styles.dot, i === step && styles.dotOn]} />
             ))}
@@ -66,6 +71,40 @@ export default function WelcomeScreen() {
 
         {step === 0 ? (
           <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t.language}
+              accessibilityState={{ expanded: pickLanguage }}
+              hitSlop={10}
+              onPress={() => {
+                tap();
+                setPickLanguage((v) => !v);
+              }}
+              style={styles.language}>
+              <Text style={styles.languageText}>{LANGUAGES.find((l) => l.id === language)?.name}</Text>
+              <View style={{ transform: [{ rotate: pickLanguage ? '-90deg' : '90deg' }] }}>
+                <ChevronRight size={14} color={C.muted} />
+              </View>
+            </Pressable>
+            {pickLanguage ? (
+              <Glass radius={20} style={[styles.list, { marginTop: 14 }]}>
+                {LANGUAGES.map((l, i) => (
+                  <Pressable
+                    key={l.id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: l.id === language }}
+                    onPress={() => {
+                      tap();
+                      updateSettings({ language: l.id });
+                      setPickLanguage(false);
+                    }}
+                    style={[styles.row, i < LANGUAGES.length - 1 && styles.rowLine]}>
+                    <Text style={[styles.rowTitle, l.id === language && { color: C.lime }]}>{l.name}</Text>
+                    <View style={styles.checkSlot}>{l.id === language ? <CheckIcon color={C.lime} /> : null}</View>
+                  </Pressable>
+                ))}
+              </Glass>
+            ) : null}
             <View style={styles.logoWrap}>
               <View style={[styles.ring, { width: 132, height: 132, borderColor: 'rgba(200,245,96,0.14)' }]} />
               <View style={[styles.ring, { width: 92, height: 92, borderColor: 'rgba(200,245,96,0.24)' }]} />
@@ -74,22 +113,22 @@ export default function WelcomeScreen() {
             <Text style={styles.brand}>
               Steam<Text style={{ color: C.lime }}>Snag</Text>
             </Text>
-            <Text style={styles.h1}>Never miss a free game again</Text>
-            <Text style={styles.sub}>We watch Steam, Epic and GOG, and ping you the moment a paid game goes free to keep.</Text>
+            <Text style={[styles.h1, { fontFamily: t.headingFont }]}>{t.neverMiss}</Text>
+            <Text style={styles.sub}>{t.welcomeSub}</Text>
             <Glass radius={20} style={styles.points}>
-              <Point icon={<NoUserIcon color={C.lime} />} text="No account, no email" line />
-              <Point icon={<BellIcon color={C.lime} />} text="A reminder before each offer ends" line />
-              <Point icon={<NoAdsIcon color={C.lime} />} text="No ads, ever" />
+              <Point icon={<NoUserIcon color={C.lime} />} text={t.noAccount} line />
+              <Point icon={<BellIcon color={C.lime} />} text={t.reminderBefore} line />
+              <Point icon={<NoAdsIcon color={C.lime} />} text={t.noAds} />
             </Glass>
             <View style={{ flex: 1, minHeight: 32 }} />
-            <GlossButton height={54} label="Get started" onPress={() => setStep(1)} />
+            <GlossButton height={54} label={t.getStarted} onPress={() => setStep(1)} />
           </>
         ) : null}
 
         {step === 1 ? (
           <>
-            <Text style={styles.h2}>Where do you play?</Text>
-            <Text style={styles.sub2}>Prices are shown in your currency. We picked this from your phone&apos;s settings.</Text>
+            <Text style={[styles.h2, { fontFamily: t.headingFont }]}>{t.whereDoYouPlay}</Text>
+            <Text style={styles.sub2}>{t.whereSub}</Text>
             <Glass radius={20} style={styles.list}>
               {regions.map((r, i) => (
                 <Pressable
@@ -101,21 +140,21 @@ export default function WelcomeScreen() {
                     setRegion(r.id);
                   }}
                   style={[styles.row, i < regions.length - 1 && styles.rowLine]}>
-                  <Text style={[styles.rowTitle, r.id === region && { color: C.lime }]}>{r.name}</Text>
+                  <Text style={[styles.rowTitle, r.id === region && { color: C.lime }]}>{t.regions[r.id] ?? r.name}</Text>
                   <Text style={styles.rowMeta}>{r.currency}</Text>
                   <View style={styles.checkSlot}>{r.id === region ? <CheckIcon color={C.lime} /> : null}</View>
                 </Pressable>
               ))}
             </Glass>
             <View style={{ flex: 1, minHeight: 32 }} />
-            <GlossButton height={54} label="Continue" onPress={() => setStep(2)} />
+            <GlossButton height={54} label={t.continue} onPress={() => setStep(2)} />
           </>
         ) : null}
 
         {step === 2 ? (
           <>
-            <Text style={styles.h2}>Which stores?</Text>
-            <Text style={styles.sub2}>You&apos;ll only hear about free games from the stores you pick. You can change this later in Settings.</Text>
+            <Text style={[styles.h2, { fontFamily: t.headingFont }]}>{t.whichStores}</Text>
+            <Text style={styles.sub2}>{t.whichStoresSub}</Text>
             <Glass radius={20} style={styles.list}>
               {STORES.map((s, i) => (
                 <View key={s} style={[styles.row, i < STORES.length - 1 && styles.rowLine]}>
@@ -127,38 +166,38 @@ export default function WelcomeScreen() {
                 </View>
               ))}
             </Glass>
-            {noStores ? <Text style={styles.warn}>Pick at least one store to get alerts.</Text> : null}
+            {noStores ? <Text style={styles.warn}>{t.pickOne}</Text> : null}
             <View style={{ flex: 1, minHeight: 32 }} />
-            <GlossButton height={54} label="Continue" onPress={() => (noStores ? undefined : setStep(3))} style={noStores && { opacity: 0.4 }} />
+            <GlossButton height={54} label={t.continue} onPress={() => (noStores ? undefined : setStep(3))} style={noStores && { opacity: 0.4 }} />
           </>
         ) : null}
 
         {step === 3 ? (
           <>
-            <Text style={styles.h2}>What kind of free?</Text>
-            <Text style={styles.sub2}>We always show games you keep forever. Want ones you can only play for a while too?</Text>
+            <Text style={[styles.h2, { fontFamily: t.headingFont }]}>{t.whatKind}</Text>
+            <Text style={styles.sub2}>{t.whatKindSub}</Text>
             <Glass radius={20} style={styles.list}>
               <View style={[styles.row, styles.rowLine]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={styles.kindTitle}>Free to keep</Text>
-                  <Text style={styles.kindSub}>Claim it once and it&apos;s yours forever</Text>
+                  <Text style={styles.kindTitle}>{t.freeToKeep}</Text>
+                  <Text style={styles.kindSub}>{t.freeToKeepSub}</Text>
                 </View>
                 <CheckIcon color={C.lime} />
               </View>
-              {TEMPORARY.map((t, i) => (
-                <View key={t.id} style={[styles.row, i < TEMPORARY.length - 1 && styles.rowLine]}>
+              {sources.map((s, i) => (
+                <View key={s.id} style={[styles.row, i < sources.length - 1 && styles.rowLine]}>
                   <View style={{ flex: 1 }}>
-                    <Text style={styles.kindTitle}>{t.title}</Text>
-                    <Text style={styles.kindSub}>{t.sub}</Text>
+                    <Text style={styles.kindTitle}>{s.title}</Text>
+                    <Text style={styles.kindSub}>{s.sub}</Text>
                   </View>
-                  <Toggle label={t.title} value={temporary[t.id]} onChange={() => setTemporary((v) => ({ ...v, [t.id]: !v[t.id] }))} />
+                  <Toggle label={s.title} value={!!temporary[s.id]} onChange={() => setTemporary((v) => ({ ...v, [s.id]: !v[s.id] }))} />
                 </View>
               ))}
             </Glass>
             <View style={{ flex: 1, minHeight: 32 }} />
-            <GlossButton height={54} label="Turn on alerts" onPress={() => done(true)} />
+            <GlossButton height={54} label={t.turnOnAlerts} onPress={() => done(true)} />
             <Pressable accessibilityRole="button" onPress={() => done(false)} style={styles.later}>
-              <Text style={styles.laterText}>Maybe later</Text>
+              <Text style={styles.laterText}>{t.maybeLater}</Text>
             </Pressable>
           </>
         ) : null}
@@ -192,6 +231,8 @@ const styles = StyleSheet.create({
   points: { paddingHorizontal: 18, paddingVertical: 4, marginTop: 32 },
   point: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 },
   pointText: { fontFamily: F.text, fontSize: 14, color: C.text },
+  language: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: 6, paddingHorizontal: 14, height: 34, marginTop: -8, borderRadius: 999, borderWidth: 1, borderColor: C.hairline },
+  languageText: { fontFamily: F.textMedium, fontSize: 13, color: C.text },
   list: { paddingHorizontal: 16, marginTop: 24 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 12 },
   rowLine: { borderBottomWidth: 1, borderBottomColor: C.divider },

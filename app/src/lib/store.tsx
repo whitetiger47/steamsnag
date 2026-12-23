@@ -4,8 +4,9 @@ import { AppState } from 'react-native';
 
 import { countMe, loadHereToday } from './crowd';
 import { loadFeed, loadRegions, type FeedResult } from './feed';
-import { DEFAULT_SETTINGS, isAddOn, isLive, isWatched, liveGames, STORAGE_KEYS } from './live';
-import { scheduleReminders, syncTopics } from './notifications';
+import { resolveLanguage, stringsFor, type Strings } from './i18n';
+import { DEFAULT_SETTINGS, isAddOn, isLive, isWanted, isWatched, liveGames, STORAGE_KEYS } from './live';
+import { scheduleReminders, setupChannels, syncTopics } from './notifications';
 import { loadUpdate, saveHidden, type AppUpdate } from './update';
 import { updateWidgets } from '@/widgets';
 import type { ClaimedGame, Feed, Game, RegionInfo, Settings, StoreId, TemporaryId } from './types';
@@ -36,6 +37,8 @@ type AppValue = {
   ready: boolean;
   onboarded: boolean;
   finishOnboarding: () => void;
+  /** Every text in the app, in the user's language. */
+  t: Strings;
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => void;
   toggleStore: (store: StoreId) => void;
@@ -47,7 +50,9 @@ type AppValue = {
   refresh: () => Promise<void>;
   /** Everything free to keep: full games first, then add-ons. */
   live: Game[];
-  /** Play-for-now games from the sources the user opted in to. */
+  /** Full games not claimed yet, for the number on the Free tab. */
+  waiting: number;
+  /** Games to play for now or with a membership, from the sources the user opted in to. */
   temporary: Game[];
   missed: Game[];
   claimed: ClaimedGame[];
@@ -70,6 +75,9 @@ export function useApp() {
   return v;
 }
 
+/** The app's texts: const t = useT(); then t.snagIt or t.gamesToKeep(3). */
+export const useT = () => useApp().t;
+
 export function AppProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
@@ -82,6 +90,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [hereToday, setHereToday] = useState<number | null>(null);
   const [update, setUpdate] = useState<AppUpdate | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const language = resolveLanguage(settings.language);
+  const t = stringsFor(language);
 
   // Load what this phone saved last time.
   useEffect(() => {
@@ -140,10 +150,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Refresh when the app comes back to the foreground, and re-sort expired games every minute.
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => state === 'active' && refresh());
-    const t = setInterval(() => setNow(Date.now()), 60000);
+    const timer = setInterval(() => setNow(Date.now()), 60000);
     return () => {
       sub.remove();
-      clearInterval(t);
+      clearInterval(timer);
     };
   }, [refresh]);
 
@@ -176,8 +186,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [feed, now, settings, claimedMap]);
 
   const temporary = useMemo(
-    () => (feed?.temporary ?? []).filter((g) => settings.temporary[g.store as TemporaryId]),
-    [feed, settings.temporary]
+    () => (feed?.temporary ?? []).filter((g) => isLive(g, now) && isWanted(g, settings)),
+    [feed, now, settings]
   );
 
   const claimed = useMemo(
@@ -232,8 +242,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   // Push topics follow the settings.
   useEffect(() => {
-    if (ready && onboarded) syncTopics(settings);
-  }, [ready, onboarded, settings]);
+    if (ready && onboarded) syncTopics(settings, language);
+  }, [ready, onboarded, settings, language]);
+
+  // Android shows the channel names in its own settings, so they follow the language too.
+  useEffect(() => {
+    if (ready && onboarded) setupChannels(t).catch((err) => console.warn('Channels:', err.message));
+  }, [ready, onboarded, t]);
 
   const unclaimedKey = live.filter((g) => !claimedMap[g.id]).map((g) => g.id + g.endsAt).join('|');
 
@@ -242,16 +257,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!ready || !onboarded) return;
     scheduleReminders(
       live.filter((g) => !claimedMap[g.id] && (settings.addOnAlerts || !isAddOn(g))),
-      settings.endingSoonReminders
+      settings.endingSoonReminders,
+      t
     ).catch((err) => console.warn('Reminders:', err.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, onboarded, unclaimedKey, settings.endingSoonReminders, settings.addOnAlerts]);
+  }, [ready, onboarded, unclaimedKey, settings.endingSoonReminders, settings.addOnAlerts, t]);
 
   // Home screen widgets show the same games.
-  const widgetKey = feed ? `${feed.region}|${feed.updatedAt}|${live.length}|${unclaimedKey}` : null;
+  const widgetKey = feed ? `${feed.region}|${feed.updatedAt}|${live.length}|${unclaimedKey}|${language}` : null;
   useEffect(() => {
     if (!ready || !widgetKey) return;
-    updateWidgets(live, (id) => !!claimedMap[id]).catch((err) => console.warn('Widgets:', err.message));
+    updateWidgets(live, (id) => !!claimedMap[id], t).catch((err) => console.warn('Widgets:', err.message));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, widgetKey]);
 
@@ -259,6 +275,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     ready,
     onboarded,
     finishOnboarding,
+    t,
     settings,
     updateSettings,
     toggleStore,
@@ -269,6 +286,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     feedStatus,
     refresh,
     live,
+    waiting: live.filter((g) => !isAddOn(g) && !claimedMap[g.id]).length,
     temporary,
     missed,
     claimed,

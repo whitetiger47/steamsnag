@@ -10,7 +10,7 @@ import { useApp } from '@/lib/store';
 import { C } from '@/lib/theme';
 
 export default function TabsLayout() {
-  const { onboarded } = useApp();
+  const { onboarded, waiting, t } = useApp();
   const screen = useRef<ComponentRef<typeof View>>(null);
   if (!onboarded) return <Redirect href="/welcome" />;
   return (
@@ -22,13 +22,13 @@ export default function TabsLayout() {
       <TabList asChild>
         <GlassBar blurTarget={screen}>
           <TabTrigger name="index" href="/" asChild>
-            <TabButton label="Free" icon={(c) => <GiftIcon color={c} />} />
+            <TabButton label={t.free} count={waiting} countLabel={t.freeToClaim(waiting)} icon={(c) => <GiftIcon color={c} />} />
           </TabTrigger>
           <TabTrigger name="library" href="/library" asChild>
-            <TabButton label="Library" icon={(c) => <GridIcon color={c} />} />
+            <TabButton label={t.library} icon={(c) => <GridIcon color={c} />} />
           </TabTrigger>
           <TabTrigger name="settings" href="/settings" asChild>
-            <TabButton label="Settings" icon={(c) => <SlidersIcon color={c} />} />
+            <TabButton label={t.settings} icon={(c) => <SlidersIcon color={c} />} />
           </TabTrigger>
         </GlassBar>
       </TabList>

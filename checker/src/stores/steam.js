@@ -4,6 +4,30 @@ const MONTHS = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7,
 // timezoneOffset=0,0 makes Steam print offer end times in UTC.
 const COOKIES = 'birthtime=0; mature_content=1; wants_mature_content=1; lastagecheckage=1-0-1990; timezoneOffset=0,0';
 
+const STEAM_ASSETS = 'https://shared.akamai.steamstatic.com/store_item_assets/';
+
+export function steamAsset(assets, name) {
+  if (!assets?.asset_url_format || !assets[name]) return null;
+  return STEAM_ASSETS + assets.asset_url_format.replace('${FILENAME}', assets[name]);
+}
+
+// Tall covers by app id. Only decoration, so when Steam doesn't answer there are simply none.
+export async function steamPosters(appIds, region) {
+  if (!appIds.length) return new Map();
+  const input = {
+    ids: appIds.map((id) => ({ appid: Number(id) })),
+    context: { language: 'english', country_code: region.steam.toUpperCase(), steam_realm: 1 },
+    data_request: { include_assets: true },
+  };
+  try {
+    const json = await get(`https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(input))}`);
+    return new Map((json?.response?.store_items ?? []).map((s) => [String(s.appid), steamAsset(s.assets, 'library_capsule')]));
+  } catch (err) {
+    console.warn(`  steam posters: ${err.message}`);
+    return new Map();
+  }
+}
+
 // Paid Steam items that are 100% off right now ("free to keep").
 export async function fetchSteam(region, now = new Date()) {
   const appIds = await searchFreeSpecials(region.steam);
@@ -17,7 +41,8 @@ export async function fetchSteam(region, now = new Date()) {
     }
     await sleep(400); // stay well under Steam's rate limit
   }
-  return games;
+  const posters = await steamPosters(games.map((g) => g.id.slice('steam:'.length)), region);
+  return games.map((g) => ({ ...g, poster: posters.get(g.id.slice('steam:'.length)) ?? null }));
 }
 
 async function searchFreeSpecials(cc) {
@@ -65,15 +90,18 @@ async function describeApp(appId, region, now) {
 
 const plain = (t) => t.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
-// The regular Steam price of a game with exactly this title, or null. Used when a store hides its own price.
-export async function steamPriceFor(title, region) {
+// A paid game on Steam with exactly this title, or null.
+export async function findOnSteam(title, region) {
   const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(title)}&cc=${region.steam}&l=english`;
   const json = await get(url);
   const hit = (json?.items ?? []).find((i) => i.price?.initial > 0 && i.price.currency === region.currency && plain(i.name) === plain(title));
   if (!hit) return null;
   const { initial, currency } = hit.price;
-  return { originalCents: initial, originalPrice: formatMoney(initial, currency, region.locale), currency, priceFrom: 'steam' };
+  return { appId: String(hit.id), price: { originalCents: initial, originalPrice: formatMoney(initial, currency, region.locale), currency, priceFrom: 'steam' } };
 }
+
+// Its regular price there. Used when a store hides its own price.
+export const steamPriceFor = async (title, region) => (await findOnSteam(title, region))?.price ?? null;
 
 // "Free to keep when you get it before Dec 25 @ 10:00am." (printed in UTC, see COOKIES)
 export function parseSteamEnd(html, now = new Date()) {

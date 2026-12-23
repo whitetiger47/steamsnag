@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 
+import type { Strings } from './i18n';
+
 // Re-renders every `ms` milliseconds so countdowns tick.
 export function useNow(ms = 1000) {
   const [now, setNow] = useState(() => Date.now());
@@ -18,28 +20,23 @@ export function parts(msLeft: number) {
 }
 
 // "1d 04h 12m" above a day, "5h 40m 12s" below.
-export function countdown(msLeft: number) {
+export function countdown(msLeft: number, { units: u }: Strings) {
   const p = parts(msLeft);
-  if (p.d > 0) return `${p.d}d ${pad(p.h)}h ${pad(p.m)}m`;
-  if (p.h > 0) return `${p.h}h ${pad(p.m)}m ${pad(p.s)}s`;
-  return `${p.m}m ${pad(p.s)}s`;
+  if (p.d > 0) return `${p.d}${u.d} ${pad(p.h)}${u.h} ${pad(p.m)}${u.m}`;
+  if (p.h > 0) return `${p.h}${u.h} ${pad(p.m)}${u.m} ${pad(p.s)}${u.s}`;
+  return `${p.m}${u.m} ${pad(p.s)}${u.s}`;
 }
 
 export const pad2 = pad;
 
-export function ago(iso: string, now = Date.now()) {
-  const days = Math.floor((now - new Date(iso).getTime()) / 86400000);
-  if (days <= 0) return 'today';
-  if (days === 1) return 'yesterday';
-  return `${days} days ago`;
+export const ago = (iso: string, t: Strings, now = Date.now()) => t.ago(Math.floor((now - new Date(iso).getTime()) / 86400000));
+
+export function shortDate(iso: string, t: Strings) {
+  return new Date(iso).toLocaleDateString(t.locale, { month: 'short', day: 'numeric' });
 }
 
-export function shortDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-export function endLabel(iso: string) {
-  return new Date(iso).toLocaleString('en-US', {
+export function endLabel(iso: string, t: Strings) {
+  return new Date(iso).toLocaleString(t.locale, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -49,16 +46,16 @@ export function endLabel(iso: string) {
 }
 
 // "3 days left", for a picture that can't tick.
-export function roughlyLeft(msLeft: number) {
+export function roughlyLeft(msLeft: number, t: Strings) {
   const h = Math.max(1, Math.round(msLeft / 3600000));
-  return h < 48 ? `${h} ${h === 1 ? 'hour' : 'hours'} left` : `${Math.round(h / 24)} days left`;
+  return h < 48 ? t.hoursLeft(h) : t.daysLeft(Math.round(h / 24));
 }
 
 export const URGENT_MS = 24 * 3600 * 1000;
 
-export function formatValue(cents: number, currency: string) {
+export function formatValue(cents: number, currency: string, t: Strings) {
   try {
-    return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(cents / 100);
+    return new Intl.NumberFormat(t.locale, { style: 'currency', currency, maximumFractionDigits: 0 }).format(cents / 100);
   } catch {
     return `${Math.round(cents / 100)} ${currency}`;
   }

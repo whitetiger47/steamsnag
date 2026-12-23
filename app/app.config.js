@@ -9,7 +9,7 @@ module.exports = {
   expo: {
     name: 'SteamSnag',
     slug: 'steamsnag',
-    version: '1.2.0',
+    version: '1.3.0',
     orientation: 'portrait',
     icon: './assets/images/icon.png',
     scheme: 'steamsnag',
@@ -87,6 +87,18 @@ module.exports = {
               resizeMode: 'horizontal|vertical',
               updatePeriodMillis: 60 * 60 * 1000,
             },
+            {
+              name: 'GameCount',
+              label: 'Game count',
+              description: 'How many free games are waiting for you',
+              previewImage: './assets/widgets/game-count.png',
+              minWidth: '110dp',
+              minHeight: '50dp',
+              targetCellWidth: 2,
+              targetCellHeight: 1,
+              resizeMode: 'horizontal|vertical',
+              updatePeriodMillis: 60 * 60 * 1000,
+            },
           ],
         },
       ],
@@ -102,6 +114,8 @@ module.exports = {
       feedBaseUrl: process.env.EXPO_PUBLIC_FEED_BASE_URL ?? '',
       // Where "Get SteamSnag" links in shared cards point. Change this once the app is on the Play Store.
       shareUrl: 'https://steamsnag.app/',
+      // An invite like https://discord.gg/abc. Settings shows a Discord row once this is filled in.
+      discordUrl: '',
       eas: { projectId: 'a06e4f86-4722-4e4b-9486-7ab4a380598e' },
     },
     owner: 'smitthakkar123',

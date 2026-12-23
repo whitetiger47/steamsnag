@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GameArt, openStore, shareGame } from '@/components/game';
 import { ChevronLeft, ShareIcon } from '@/components/icons';
 import { Chip, Glass, GlossButton, H1, Label, tap } from '@/components/ui';
-import { addOnLine, isAddOn } from '@/lib/live';
+import { addOnLine, isAddOn, PLAN_NAMES } from '@/lib/live';
 import { useApp } from '@/lib/store';
 import { C, F, STORE_LONG_NAMES, STORE_NAMES } from '@/lib/theme';
 import { ago, endLabel, pad2, parts, URGENT_MS, useNow } from '@/lib/time';
@@ -14,7 +14,7 @@ import { ago, endLabel, pad2, parts, URGENT_MS, useNow } from '@/lib/time';
 export default function GameScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
-  const { feedStatus, findGame, isClaimed, setClaimed } = useApp();
+  const { feedStatus, findGame, isClaimed, setClaimed, t } = useApp();
   const now = useNow(1000);
   const game = findGame(id);
 
@@ -32,9 +32,9 @@ export default function GameScreen() {
   if (!game) {
     return (
       <View style={[styles.missing, { paddingTop: insets.top + 80 }]}>
-        <H1 style={{ fontSize: 22 }}>This offer is gone</H1>
-        <Text style={styles.desc}>It may have ended a while ago.</Text>
-        <GlossButton label="Back to free games" onPress={back} style={{ marginTop: 24, alignSelf: 'stretch' }} />
+        <H1 style={{ fontSize: 22 }}>{t.offerGone}</H1>
+        <Text style={styles.desc}>{t.offerGoneSub}</Text>
+        <GlossButton label={t.backToFree} onPress={back} style={{ marginTop: 24, alignSelf: 'stretch' }} />
       </View>
     );
   }
@@ -42,11 +42,12 @@ export default function GameScreen() {
   const claimed = isClaimed(game.id);
   const endsMs = game.endsAt ? new Date(game.endsAt).getTime() - now : null;
   const ended = !!game.endedAt || (endsMs !== null && endsMs <= 0);
-  const t = parts(endsMs ?? 0);
+  const time = parts(endsMs ?? 0);
   const urgent = endsMs !== null && endsMs < URGENT_MS;
   const store = STORE_NAMES[game.store];
   const temporary = !!game.temporary;
-  const pass = game.store === 'gamepass';
+  const pass = !!game.plans;
+  const prime = game.store === 'luna';
 
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
@@ -57,25 +58,32 @@ export default function GameScreen() {
         </View>
 
         <View style={{ paddingHorizontal: 20, marginTop: -28 }}>
-          {temporary ? <Chip label="Playable for now" tone="amber" /> : ended ? <Chip label="Offer ended" tone="coral" /> : claimed ? <Chip label="Claimed" tone="lime" /> : <Chip label="Free to keep" tone="lime" />}
+          {ended ? (
+            <Chip label={t.offerEnded} tone="coral" />
+          ) : temporary ? (
+            <Chip label={prime ? t.withPrime : t.playable} tone="amber" />
+          ) : (
+            <Chip label={claimed ? t.claimed : t.freeToKeep} tone="lime" />
+          )}
           <H1 style={{ fontSize: 30, marginTop: 10 }}>{game.title}</H1>
-          {isAddOn(game) ? <Text style={styles.addOn}>{addOnLine(game)}</Text> : null}
+          {isAddOn(game) ? <Text style={styles.addOn}>{addOnLine(game, t)}</Text> : null}
           {game.description ? <Text style={styles.desc}>{game.description}</Text> : null}
 
           {temporary ? (
             <Text style={[styles.desc, { marginTop: 18, color: C.amber }]}>
-              {pass ? 'Play it while you have a PC Game Pass membership and it stays in the catalogue.' : "Free to play for a few days. After that you'd need to buy it."}
+              {pass ? t.passNote : prime ? t.primeNote : t.weekendNote}
             </Text>
-          ) : !ended ? (
+          ) : null}
+          {!ended && (!temporary || game.endsAt) ? (
             <>
-              <Label style={{ marginTop: 22, marginBottom: 8 }}>{game.endsAt ? 'Offer ends in' : 'Offer ends'}</Label>
+              <Label style={{ marginTop: 22, marginBottom: 8 }}>{game.endsAt ? t.offerEndsIn : t.offerEnds}</Label>
               {game.endsAt ? (
                 <View style={{ flexDirection: 'row', gap: 8 }}>
                   {[
-                    [pad2(t.d), 'days'],
-                    [pad2(t.h), 'hours'],
-                    [pad2(t.m), 'min'],
-                    [pad2(t.s), 'sec'],
+                    [pad2(time.d), t.days],
+                    [pad2(time.h), t.hours],
+                    [pad2(time.m), t.min],
+                    [pad2(time.s), t.sec],
                   ].map(([v, l]) => (
                     <Glass key={l} radius={14} style={styles.timeBox}>
                       <Text style={[styles.timeNum, urgent && { color: C.coral }]}>{v}</Text>
@@ -84,23 +92,25 @@ export default function GameScreen() {
                   ))}
                 </View>
               ) : (
-                <Text style={[styles.desc, { marginTop: 0, color: C.amber }]}>{store} hasn&apos;t said when. Grab it soon.</Text>
+                <Text style={[styles.desc, { marginTop: 0, color: C.amber }]}>{t.noEndDate(store)}</Text>
               )}
             </>
           ) : null}
 
           <View style={{ marginTop: 14 }}>
-            <InfoRow label={game.priceFrom && game.priceFrom !== game.store ? `Usual price on ${STORE_NAMES[game.priceFrom]}` : 'Usual price'} value={game.originalPrice ? `${game.originalPrice}` : 'Paid game'} strike={!!game.originalPrice && !temporary} free={!ended && !temporary} />
-            {game.endsAt ? <InfoRow label={ended ? 'Ended' : 'Ends'} value={ended ? ago(game.endedAt ?? game.endsAt) : endLabel(game.endsAt)} /> : null}
-            <InfoRow label="Store" value={STORE_LONG_NAMES[game.store]} />
-            <InfoRow label={temporary ? 'Yours to keep?' : 'After you claim'} value={temporary ? 'No' : 'Yours forever'} last />
+            <InfoRow label={game.priceFrom && game.priceFrom !== game.store ? t.usualPriceOn(STORE_NAMES[game.priceFrom]) : t.usualPrice} value={game.originalPrice ? game.originalPrice : t.paidGame} strike={!!game.originalPrice && !temporary} free={!ended && !temporary ? t.free : undefined} />
+            {game.endsAt ? <InfoRow label={ended ? t.ended : t.ends} value={ended ? ago(game.endedAt ?? game.endsAt, t) : endLabel(game.endsAt, t)} /> : null}
+            {game.plans ? <InfoRow label={t.includedWith} value={game.plans.map((p) => PLAN_NAMES[p]).join(', ')} /> : <InfoRow label={t.store} value={STORE_LONG_NAMES[game.store]} />}
+            {game.devices ? <InfoRow label={t.playOn} value={game.devices.length > 1 ? t.pcAndConsole : game.devices[0] === 'pc' ? 'PC' : t.console} /> : null}
+            {game.claimedOn ? <InfoRow label={t.claimedOn} value={game.claimedOn} /> : null}
+            <InfoRow label={temporary && !prime ? t.yoursToKeep : t.afterClaim} value={temporary && !prime ? t.no : t.yoursForever} last />
           </View>
         </View>
       </ScrollView>
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Back"
+        accessibilityLabel={t.back}
         onPress={() => {
           tap();
           back();
@@ -115,7 +125,7 @@ export default function GameScreen() {
         {!ended && !temporary ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Share ${game.title}`}
+            accessibilityLabel={t.shareGame(game.title)}
             onPress={() => {
               tap();
               shareGame(game.id);
@@ -131,7 +141,7 @@ export default function GameScreen() {
         <LinearGradient colors={['rgba(10,11,14,0)', C.ground]} locations={[0, 0.35]} style={StyleSheet.absoluteFill} pointerEvents="none" />
         <GlossButton
           height={54}
-          label={temporary ? (pass ? 'See it on Xbox' : 'Play on Steam') : ended ? `View on ${store}` : claimed ? `Open on ${store}` : `Snag it on ${store}`}
+          label={pass ? t.seeOnXbox : temporary && !prime ? t.playOnSteam : ended ? t.viewOn(store) : claimed ? t.openOn(store) : t.snagOn(store)}
           onPress={() => {
             openStore(game);
             if (!ended && !claimed && !temporary) setClaimed(game, true);
@@ -145,7 +155,7 @@ export default function GameScreen() {
               setClaimed(game, !claimed);
             }}
             style={styles.secondary}>
-            <Text style={styles.secondaryText}>{claimed ? 'Not claimed? Undo' : 'I already have it'}</Text>
+            <Text style={styles.secondaryText}>{claimed ? t.notClaimed : t.haveIt}</Text>
           </Pressable>
         ) : null}
       </View>
@@ -153,13 +163,13 @@ export default function GameScreen() {
   );
 }
 
-function InfoRow({ label, value, strike, free, last }: { label: string; value: string; strike?: boolean; free?: boolean; last?: boolean }) {
+function InfoRow({ label, value, strike, free, last }: { label: string; value: string; strike?: boolean; free?: string; last?: boolean }) {
   return (
     <View style={[styles.info, !last && { borderBottomWidth: 1, borderBottomColor: C.divider }]}>
       <Text style={styles.infoLabel}>{label}</Text>
       <Text style={styles.infoValue}>
         <Text style={strike ? { textDecorationLine: 'line-through', color: C.muted } : null}>{value}</Text>
-        {strike && free ? <Text style={{ color: C.lime }}>  Free</Text> : null}
+        {strike && free ? <Text style={{ color: C.lime }}>  {free}</Text> : null}
       </Text>
     </View>
   );

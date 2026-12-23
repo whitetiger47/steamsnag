@@ -122,28 +122,44 @@ Its Download button opens the newest GitHub release.
 - **Epic prices:** Epic lists giveaways as costing 0, so the checker uses the Steam price of a game with
   exactly the same title. No match means no price, never a guess.
 
-**Playable for now** (off by default in the app) comes from its own `temporary` list in the feed, so it never
+**More ways to play** (all off by default in the app) comes from its own `temporary` list in the feed, so it never
 mixes with free-to-keep games or savings:
 
 - **Steam free weekends:** Steam's "temporarily free" flag, plus a way to play on the store page, because the
   flag alone gives false alarms. Watch the checker's log for `weekend: skipped` during a real free weekend.
-- **PC Game Pass:** the newest 20 entries in Xbox's public "Recently added" list.
+- **Game Pass** (PC, Essential, Premium, Ultimate): the newest entries in Xbox's public "Recently added" list for each
+  plan. A game is listed once with all its `plans`. Its `store` is `gamepass` when PC Game Pass has it and `xbox` when
+  not, because app versions before 1.3 only know `gamepass`.
+- **Amazon Luna:** games Prime members can claim. Amazon has no public list, so this reads the feed published by the
+  open-source [LootScraper](https://github.com/eikowagenknecht/lootscraper) project. If that feed stops, the games we
+  have run out on their end dates and nothing else breaks.
 
-Their alerts use separate topics (`temp-us-steam`, `temp-us-gamepass`).
+Their alerts use separate topics (`temp-us-steam`, `temp-us-gamepass`, `temp-us-ultimate`, `temp-us-luna`…). `sources` in
+the feed lists the ones that have run before; a new source's first run alerts nobody.
+
+**False alerts.** `checker/src/verify.js` checks every new free game a second time before publishing it. If it's gone, if
+Steam shows no end date, or if more than 5 appear in one store at once, it waits in `feed/held.json` and goes out at the
+next check, about 30 minutes later, if it's still free. More than 5 real ones go out as one alert.
+
+**Languages.** The app's texts are in `app/src/lib/i18n/`, one file per language, and the alert texts are in
+`checker/src/messages.js`. The app follows the phone unless a language is picked in Settings. To add one, add it in both
+places.
+
+**Discord.** Put an invite link in `discordUrl` in `app/app.config.js` and Settings shows a "Join us on Discord" row.
 
 **Add-ons** have their own section under the full games, never take the big card, and come after full games in
 the widgets. `liveGames()` in `app/src/lib/live.ts` sets that order.
 
-**Home screen widgets** (Android) are "Ending soon" and "Free right now", in `app/src/widgets/`. Android wakes them
+**Home screen widgets** (Android) are "Ending soon", "Free right now" and "Game count", in `app/src/widgets/`. Android wakes them
 about once an hour to read the feed, even when the app is closed, and the app redraws them whenever its games or
 your claims change. They follow your store and region settings and leave out games you've claimed.
 Changing their names or sizes in `app.config.js` needs a new build.
 `app/patches/` fixes the widget library so taps still open the app on Android 17; npm applies it on every install.
 
-**Alerts.** Each phone subscribes to one Firebase topic per store and region
-(`free-us-steam`, `free-us-epic`…), matching its settings. Add-ons use their own topics
+**Alerts.** Each phone subscribes to one Firebase topic per store, region and language
+(`free-us-steam`, `free-us-epic-fr`…; English has no ending), matching its settings. Add-ons use their own topics
 (`addon-us-steam`…), which phones only join when "Free add-ons" is on in Settings; it's off by default. The checker sends one message per
-new game to its topic, so it needs no database and stores nothing about users.
+new game and language, so it needs no database and stores nothing about users.
 A game that drops out briefly and comes back within a day isn't alerted twice.
 
 **Ending-soon reminders** are scheduled on the phone itself, 3 hours before each unclaimed

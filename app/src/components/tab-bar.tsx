@@ -10,9 +10,15 @@ import { tap } from './ui';
 export const TAB_BAR_SPACE = 110;
 
 type ButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
-  Pick<ComponentProps<typeof Pressable>, 'ref'> & { label: string; icon: (color: string) => ReactNode };
+  Pick<ComponentProps<typeof Pressable>, 'ref'> & {
+    label: string;
+    icon: (color: string) => ReactNode;
+    /** A number on the icon, with what it means for screen readers. Nothing at 0. */
+    count?: number;
+    countLabel?: string;
+  };
 
-export function TabButton({ isFocused, label, icon, onPress, ref, ...rest }: ButtonProps) {
+export function TabButton({ isFocused, label, icon, onPress, ref, count = 0, countLabel, ...rest }: ButtonProps) {
   const color = isFocused ? C.lime : C.muted;
   return (
     <Pressable
@@ -23,10 +29,22 @@ export function TabButton({ isFocused, label, icon, onPress, ref, ...rest }: But
         onPress?.(e);
       }}
       accessibilityRole="tab"
+      accessibilityLabel={count ? `${label}, ${countLabel}` : label}
       accessibilityState={{ selected: !!isFocused }}
       style={styles.button}>
-      {icon(color)}
-      <Text style={[styles.label, { color }]}>{label}</Text>
+      <View>
+        {icon(color)}
+        {count ? (
+          <View style={styles.badge}>
+            <Text style={styles.badgeText} maxFontSizeMultiplier={1.2}>
+              {count > 9 ? '9+' : count}
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      <Text style={[styles.label, { color }]} numberOfLines={1}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -61,4 +79,6 @@ const styles = StyleSheet.create({
   list: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 },
   button: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 8 },
   label: { fontFamily: F.textMedium, fontSize: 11 },
+  badge: { position: 'absolute', left: 13, top: -6, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: C.coral, borderWidth: 2, borderColor: C.graphite },
+  badgeText: { fontFamily: F.textSemi, fontSize: 10, lineHeight: 13, color: C.ground, fontVariant: ['tabular-nums'] },
 });

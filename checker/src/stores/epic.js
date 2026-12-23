@@ -22,6 +22,7 @@ export async function fetchEpic(region, now = new Date()) {
       null;
     const image =
       pickImage(e.keyImages, ['OfferImageWide', 'DieselStoreFrontWide', 'featuredMedia', 'Thumbnail']) ?? null;
+    const tall = e.keyImages?.find((i) => ['OfferImageTall', 'DieselStoreFrontTall'].includes(i.type))?.url;
     const cents = e.price?.totalPrice?.originalPrice || 0;
     const currency = e.price?.totalPrice?.currencyCode || region.currency;
 
@@ -33,6 +34,7 @@ export async function fetchEpic(region, now = new Date()) {
       baseGame: null,
       description: e.description && e.description !== e.title ? e.description : null,
       image,
+      poster: tall ? `${tall}?w=480&h=640&resize=1` : null, // the originals are up to 3 MB
       url: slug ? `https://store.epicgames.com/p/${slug}` : 'https://store.epicgames.com/free-games',
       originalPrice: formatMoney(cents, currency, region.locale),
       originalCents: cents,

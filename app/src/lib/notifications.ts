@@ -1,7 +1,9 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants, { ExecutionEnvironment } from 'expo-constants';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import type { Language, Strings } from './i18n';
 import type { Game, Settings, StoreId, TemporaryId } from './types';
 import { STORE_NAMES } from './theme';
 
@@ -9,16 +11,19 @@ export const CHANNEL_FREE = 'free-games';
 export const CHANNEL_REMINDERS = 'ending-soon';
 const REMINDER_LEAD_MS = 3 * 3600 * 1000;
 const STORES: StoreId[] = ['steam', 'epic', 'gog'];
-const TEMPORARY: TemporaryId[] = ['steam', 'gamepass'];
+const TEMPORARY: TemporaryId[] = ['steam', 'gamepass', 'essential', 'premium', 'ultimate', 'luna'];
+const TOPICS_KEY = 'topics';
 
 // Remote push (topics) needs a development or release build; Expo Go and web can't receive it.
 export const canUsePush =
   Platform.OS === 'android' && Constants.executionEnvironment !== ExecutionEnvironment.StoreClient;
 const canNotify = Platform.OS !== 'web';
 
-export const topicFor = (region: string, store: StoreId) => `free-${region}-${store}`;
-export const addOnTopicFor = (region: string, store: StoreId) => `addon-${region}-${store}`;
-export const temporaryTopicFor = (region: string, id: TemporaryId) => `temp-${region}-${id}`;
+// Must match checker/src/notify.js. English topics have no ending, as in the first versions of the app.
+const inLanguage = (topic: string, lang: Language) => (lang === 'en' ? topic : `${topic}-${lang}`);
+export const topicFor = (region: string, store: StoreId, lang: Language) => inLanguage(`free-${region}-${store}`, lang);
+export const addOnTopicFor = (region: string, store: StoreId, lang: Language) => inLanguage(`addon-${region}-${store}`, lang);
+export const temporaryTopicFor = (region: string, id: TemporaryId, lang: Language) => inLanguage(`temp-${region}-${id}`, lang);
 
 if (canNotify) {
   Notifications.setNotificationHandler({
@@ -31,16 +36,16 @@ if (canNotify) {
   });
 }
 
-export async function setupChannels() {
+export async function setupChannels(t: Strings) {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL_FREE, {
-    name: 'New free games',
+    name: t.newGames,
     // eslint-disable-next-line import/namespace -- re-exported enum the lint resolver cannot follow
     importance: Notifications.AndroidImportance.HIGH,
     lightColor: '#C8F560',
   });
   await Notifications.setNotificationChannelAsync(CHANNEL_REMINDERS, {
-    name: 'Ending soon reminders',
+    name: t.remindersChannel,
     // eslint-disable-next-line import/namespace -- re-exported enum the lint resolver cannot follow
     importance: Notifications.AndroidImportance.DEFAULT,
     lightColor: '#C8F560',
@@ -48,49 +53,61 @@ export async function setupChannels() {
 }
 
 // Channels must exist before asking on Android 13+, or the prompt never appears.
-export async function requestPermission(): Promise<boolean> {
+export async function requestPermission(t: Strings): Promise<boolean> {
   if (!canNotify) return false;
-  await setupChannels();
+  await setupChannels(t);
   const current = await Notifications.getPermissionsAsync();
   if (current.granted) return true;
   const asked = await Notifications.requestPermissionsAsync();
   return asked.granted;
 }
 
-let subscribed = new Set<string>();
+let syncing = Promise.resolve();
 
-// Keeps the phone subscribed to exactly the topics the settings ask for.
-export async function syncTopics(settings: Settings) {
-  if (!canUsePush) return;
+/** Keeps the phone subscribed to exactly the topics the settings ask for. Runs one at a time, so quick changes can't overlap. */
+export function syncTopics(settings: Settings, lang: Language) {
+  if (canUsePush) syncing = syncing.then(() => sync(settings, lang)).catch((err) => console.warn('Topics:', err.message));
+  return syncing;
+}
+
+async function sync(settings: Settings, lang: Language) {
+  const { region } = settings;
   const stores = STORES.filter((s) => settings.stores[s]);
   const want = new Set([
     ...(settings.newGameAlerts
-      ? [
-          ...stores.map((s) => topicFor(settings.region, s)),
-          ...TEMPORARY.filter((s) => settings.temporary[s]).map((s) => temporaryTopicFor(settings.region, s)),
-        ]
+      ? [...stores.map((s) => topicFor(region, s, lang)), ...TEMPORARY.filter((s) => settings.temporary[s]).map((s) => temporaryTopicFor(region, s, lang))]
       : []),
-    ...(settings.addOnAlerts ? stores.map((s) => addOnTopicFor(settings.region, s)) : []),
+    ...(settings.addOnAlerts ? stores.map((s) => addOnTopicFor(region, s, lang)) : []),
   ]);
-  const all = new Set<string>();
-  // Clear topics of every region we know about, so changing region leaves no stale subscriptions.
-  for (const region of new Set([settings.region, ...[...subscribed].map((t) => t.split('-')[1])])) {
-    for (const s of STORES) all.add(topicFor(region, s)).add(addOnTopicFor(region, s));
-    for (const s of TEMPORARY) all.add(temporaryTopicFor(region, s));
-  }
-  for (const topic of all) {
+  // What this phone joined, remembered so that a new region or language leaves no old alerts behind.
+  const saved = await AsyncStorage.getItem(TOPICS_KEY);
+  // Versions before 1.3 didn't save it, and only had these.
+  const joined = new Set<string>(
+    saved
+      ? JSON.parse(saved)
+      : [...STORES.flatMap((s) => [topicFor(region, s, 'en'), addOnTopicFor(region, s, 'en')]), ...(['steam', 'gamepass'] as const).map((s) => temporaryTopicFor(region, s, 'en'))]
+  );
+  for (const topic of [...joined].filter((x) => !want.has(x))) {
     try {
-      if (want.has(topic)) await Notifications.subscribeToTopicAsync(topic);
-      else if (subscribed.has(topic)) await Notifications.unsubscribeFromTopicAsync(topic);
+      await Notifications.unsubscribeFromTopicAsync(topic);
+      joined.delete(topic);
+    } catch (err) {
+      console.warn(`Topic ${topic}: ${(err as Error).message}`); // stays in the list, so the next start tries again
+    }
+  }
+  for (const topic of want) {
+    try {
+      await Notifications.subscribeToTopicAsync(topic);
+      joined.add(topic);
     } catch (err) {
       console.warn(`Topic ${topic}: ${(err as Error).message}`);
     }
   }
-  subscribed = want;
+  await AsyncStorage.setItem(TOPICS_KEY, JSON.stringify([...joined]));
 }
 
 // One local reminder per unclaimed game, 3 hours before its offer ends.
-export async function scheduleReminders(games: Game[], enabled: boolean) {
+export async function scheduleReminders(games: Game[], enabled: boolean, t: Strings) {
   if (!canNotify) return;
   const existing = await Notifications.getAllScheduledNotificationsAsync();
   await Promise.all(
@@ -110,8 +127,8 @@ export async function scheduleReminders(games: Game[], enabled: boolean) {
     await Notifications.scheduleNotificationAsync({
       identifier: `remind:${g.id}`,
       content: {
-        title: `Last call: ${g.title}`,
-        body: `Free on ${STORE_NAMES[g.store]} for 3 more hours. You haven't claimed it yet.`,
+        title: t.lastCall(g.title),
+        body: t.lastCallBody(STORE_NAMES[g.store]),
         data: { gameId: g.id, url: g.url },
       },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(at), channelId: CHANNEL_REMINDERS },
