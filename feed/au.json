@@ -2,7 +2,7 @@
   "region": "au",
   "regionName": "Australia",
   "currency": "AUD",
-  "updatedAt": "2026-12-23T11:13:08.317Z",
+  "updatedAt": "2026-12-23T16:24:19.263Z",
   "live": [
     {
       "id": "steam:844890",
@@ -21,23 +21,6 @@
       "firstSeen": "2026-12-16T14:52:22.718Z"
     },
     {
-      "id": "epic:b2472cbf4aba450cb3b11381e23636a8",
-      "store": "epic",
-      "title": "Dungeon Clawler",
-      "kind": "game",
-      "baseGame": null,
-      "description": null,
-      "image": "https://cdn1.epicgames.com/spt-assets/501429a4254b439b9786564447bf28dc/dungeon-clawler-7sfc6.png",
-      "poster": "https://cdn1.epicgames.com/spt-assets/501429a4254b439b9786564447bf28dc/dungeon-clawler-15ivd.png?w=480&h=640&resize=1",
-      "url": "https://store.epicgames.com/p/dungeon-clawler-e9f16f",
-      "originalPrice": "A$19.99",
-      "originalCents": 1999,
-      "currency": "AUD",
-      "endsAt": "2026-12-23T16:00:00.000Z",
-      "priceFrom": "steam",
-      "firstSeen": "2026-12-22T16:15:15.275Z"
-    },
-    {
       "id": "steam:5557680",
       "store": "steam",
       "title": "Avatar Legends: The Fighting Game - Tagah Character Pack",
@@ -52,6 +35,23 @@
       "endsAt": "2026-12-28T17:00:00.000Z",
       "poster": null,
       "firstSeen": "2026-12-21T18:02:07.519Z"
+    },
+    {
+      "id": "epic:86cc1add6fcb4338a3507126ecb8c12b",
+      "store": "epic",
+      "title": "Fortune Seller",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://cdn1.epicgames.com/spt-assets/3c0718aa4b08464eb049d8c05afab31b/fortune-seller-dsox8.jpg",
+      "poster": "https://cdn1.epicgames.com/spt-assets/3c0718aa4b08464eb049d8c05afab31b/fortune-seller-jyflw.jpg?w=480&h=640&resize=1",
+      "url": "https://store.epicgames.com/p/fortune-seller-218103",
+      "originalPrice": "A$10.25",
+      "originalCents": 1025,
+      "currency": "AUD",
+      "endsAt": "2026-12-24T16:00:00.000Z",
+      "priceFrom": "steam",
+      "firstSeen": "2026-12-23T16:24:19.263Z"
     },
     {
       "id": "steam:222621",
@@ -87,6 +87,24 @@
     }
   ],
   "recent": [
+    {
+      "id": "epic:b2472cbf4aba450cb3b11381e23636a8",
+      "store": "epic",
+      "title": "Dungeon Clawler",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://cdn1.epicgames.com/spt-assets/501429a4254b439b9786564447bf28dc/dungeon-clawler-7sfc6.png",
+      "poster": "https://cdn1.epicgames.com/spt-assets/501429a4254b439b9786564447bf28dc/dungeon-clawler-15ivd.png?w=480&h=640&resize=1",
+      "url": "https://store.epicgames.com/p/dungeon-clawler-e9f16f",
+      "originalPrice": "A$19.99",
+      "originalCents": 1999,
+      "currency": "AUD",
+      "endsAt": "2026-12-23T16:00:00.000Z",
+      "priceFrom": "steam",
+      "firstSeen": "2026-12-22T16:15:15.275Z",
+      "endedAt": "2026-12-23T16:00:00.000Z"
+    },
     {
       "id": "epic:81a75596086e4f83892d91474be74590",
       "store": "epic",
