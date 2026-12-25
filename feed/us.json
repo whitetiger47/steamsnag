@@ -2,7 +2,7 @@
   "region": "us",
   "regionName": "United States",
   "currency": "USD",
-  "updatedAt": "2026-12-25T16:29:31.915Z",
+  "updatedAt": "2026-12-25T18:05:27.630Z",
   "live": [
     {
       "id": "epic:b147a2be906141109b85a94b5a8d54e0",
@@ -20,22 +20,6 @@
       "endsAt": "2026-12-26T16:00:00.000Z",
       "priceFrom": "steam",
       "firstSeen": "2026-12-25T16:29:31.915Z"
-    },
-    {
-      "id": "steam:844890",
-      "store": "steam",
-      "title": "World of Warships — Starter Pack: Ishizuchi",
-      "kind": "dlc",
-      "baseGame": "World of Warships",
-      "description": "Is this your first foray into the perilous waters of World of Warships? Start strong with a Premium battleship, a set of progression-boosting economic bonuses, and containers that can drop even more valuable resources.",
-      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/844890/c6b82804ac904eced60c18bbc650774f0839b6a8/header.jpg?t=1794565828",
-      "url": "https://store.steampowered.com/app/844890/",
-      "originalPrice": "$24.20",
-      "originalCents": 2420,
-      "currency": "USD",
-      "endsAt": "2026-12-25T18:00:00.000Z",
-      "poster": null,
-      "firstSeen": "2026-12-16T07:39:12.201Z"
     },
     {
       "id": "steam:222621",
@@ -87,6 +71,23 @@
     }
   ],
   "recent": [
+    {
+      "id": "steam:844890",
+      "store": "steam",
+      "title": "World of Warships — Starter Pack: Ishizuchi",
+      "kind": "dlc",
+      "baseGame": "World of Warships",
+      "description": "Is this your first foray into the perilous waters of World of Warships? Start strong with a Premium battleship, a set of progression-boosting economic bonuses, and containers that can drop even more valuable resources.",
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/844890/c6b82804ac904eced60c18bbc650774f0839b6a8/header.jpg?t=1794565828",
+      "url": "https://store.steampowered.com/app/844890/",
+      "originalPrice": "$24.20",
+      "originalCents": 2420,
+      "currency": "USD",
+      "endsAt": "2026-12-25T18:00:00.000Z",
+      "poster": null,
+      "firstSeen": "2026-12-16T07:39:12.201Z",
+      "endedAt": "2026-12-25T18:00:00.000Z"
+    },
     {
       "id": "epic:b515df1279a240a493e3841f3e6a0dc3",
       "store": "epic",
