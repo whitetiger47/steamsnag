@@ -2,24 +2,24 @@
   "region": "eu",
   "regionName": "Europe",
   "currency": "EUR",
-  "updatedAt": "2026-12-25T18:05:27.630Z",
+  "updatedAt": "2026-12-26T16:19:28.682Z",
   "live": [
     {
-      "id": "epic:b147a2be906141109b85a94b5a8d54e0",
+      "id": "epic:a8e2ea044b3940f5ac72d4a6b287f3b4",
       "store": "epic",
-      "title": "DEATHLOOP",
+      "title": "UNBEATABLE",
       "kind": "game",
       "baseGame": null,
       "description": null,
-      "image": "https://cdn1.epicgames.com/salesEvent/salesEvent/EGS_DEATHLOOP_ArkaneStudios_S1_2560x1440-bf6d342edbd2411ccf24e326852fca93",
-      "poster": "https://cdn1.epicgames.com/salesEvent/salesEvent/EGS_DEATHLOOP_ArkaneStudios_S2_1200x1600-d062aa01760072626d27af24af05db77?w=480&h=640&resize=1",
-      "url": "https://store.epicgames.com/p/deathloop",
-      "originalPrice": "€59.99",
-      "originalCents": 5999,
+      "image": "https://cdn1.epicgames.com/spt-assets/d87816d1c9bf4a348d604fe9e0eadf4e/unbeatable-1cwd2.jpg",
+      "poster": "https://cdn1.epicgames.com/spt-assets/d87816d1c9bf4a348d604fe9e0eadf4e/unbeatable-1engi.jpg?w=480&h=640&resize=1",
+      "url": "https://store.epicgames.com/p/unbeatable-e0ea49",
+      "originalPrice": "€27.99",
+      "originalCents": 2799,
       "currency": "EUR",
-      "endsAt": "2026-12-26T16:00:00.000Z",
+      "endsAt": "2026-12-27T16:00:00.000Z",
       "priceFrom": "steam",
-      "firstSeen": "2026-12-25T16:29:31.915Z"
+      "firstSeen": "2026-12-26T16:19:28.682Z"
     },
     {
       "id": "steam:222621",
@@ -71,6 +71,24 @@
     }
   ],
   "recent": [
+    {
+      "id": "epic:b147a2be906141109b85a94b5a8d54e0",
+      "store": "epic",
+      "title": "DEATHLOOP",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://cdn1.epicgames.com/salesEvent/salesEvent/EGS_DEATHLOOP_ArkaneStudios_S1_2560x1440-bf6d342edbd2411ccf24e326852fca93",
+      "poster": "https://cdn1.epicgames.com/salesEvent/salesEvent/EGS_DEATHLOOP_ArkaneStudios_S2_1200x1600-d062aa01760072626d27af24af05db77?w=480&h=640&resize=1",
+      "url": "https://store.epicgames.com/p/deathloop",
+      "originalPrice": "€59.99",
+      "originalCents": 5999,
+      "currency": "EUR",
+      "endsAt": "2026-12-26T16:00:00.000Z",
+      "priceFrom": "steam",
+      "firstSeen": "2026-12-25T16:29:31.915Z",
+      "endedAt": "2026-12-26T16:00:00.000Z"
+    },
     {
       "id": "steam:844890",
       "store": "steam",
