@@ -78,6 +78,8 @@ select { margin-left: 6px; padding: 8px 12px; border: 0; border-radius: 10px; ba
 .game .urgent { color: var(--red); }
 .game s { white-space: nowrap; }
 .status { margin-top: 36px; font-weight: 500; }
+.credit { margin-top: 36px; }
+.credit + .status { margin-top: 6px; }
 .none { font-size: 1.4rem; font-weight: 500; }
 
 /* Add-ons are smaller and lie flat, so the full games stay the main catch. */
@@ -91,6 +93,10 @@ select { margin-left: 6px; padding: 8px 12px; border: 0; border-radius: 10px; ba
 .addons .game h3 { margin: 0 6px 2px; font-size: 1.05rem; }
 .addons .game small, .addons .game strong { font-size: 0.95rem; }
 .addons .game strong { margin-top: 4px; }
+
+/* Not free for everyone, so it gets its own colour. */
+.members { padding-block: clamp(52px, 6vw, 84px); }
+.members h2 + p { max-width: 32em; margin-top: 20px; font-size: 1.25rem; }
 
 .dark { background: var(--ink); color: #fff; }
 .dark :focus-visible { outline-color: var(--lime); }

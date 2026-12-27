@@ -128,6 +128,11 @@ form answers and launch steps are in `store/`. Raise `version` before every uplo
   so these show "Limited time".
 - **Epic prices:** Epic lists giveaways as costing 0, so the checker uses the Steam price of a game with
   exactly the same title. No match means no price, never a guess.
+- **GOG giveaways:** the "Get it free" banner on GOG's front page keeps its normal price in the catalog, so the checker
+  reads it separately. GOG charges dollars in some countries, such as India; there we use Steam's price or show none.
+- **Extra Epic games:** Epic's own list leaves out smaller free games. They come from
+  [GamerPower](https://www.gamerpower.com/api-read) and go in the feed's `extra` list, which sends no alerts and only the
+  website shows. GamerPower asks for a visible link wherever its games are shown.
 
 **More ways to play** (all off by default in the app) comes from its own `temporary` list in the feed, so it never
 mixes with free-to-keep games or savings:

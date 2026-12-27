@@ -11,6 +11,7 @@ import { fetchSteam, steamPriceFor } from './stores/steam.js';
 import { fetchEpic } from './stores/epic.js';
 import { fetchGog } from './stores/gog.js';
 import { fetchLuna } from './stores/luna.js';
+import { fetchExtra } from './stores/extra.js';
 import { fetchGamePass, fetchSteamWeekends, newlyAdded } from './stores/temporary.js';
 import { sleep } from './http.js';
 import { verify } from './verify.js';
@@ -75,6 +76,19 @@ async function checkTemporary(region, prev, now) {
     temporary.push(...games.map((g) => ({ ...g, firstSeen: before.get(g.id)?.firstSeen ?? now.toISOString() })));
   }
   return { temporary, fresh, sources };
+}
+
+// Small extra giveaways for the website, see stores/extra.js. Nobody is alerted about these.
+async function checkExtra(region, prev, taken, now) {
+  const before = new Map((prev?.extra ?? []).map((g) => [g.id, g]));
+  try {
+    const games = await fetchExtra(region, before, taken, now);
+    console.log(`  extra: ${games.length} more on Epic`);
+    return games.map((g) => ({ ...g, firstSeen: before.get(g.id)?.firstSeen ?? now.toISOString() }));
+  } catch (err) {
+    console.error(`  extra: failed (${err.message}); keeping its previous games`);
+    return [...before.values()].filter((g) => !g.endsAt || new Date(g.endsAt) > now);
+  }
 }
 
 // `held` lists the games we doubted last time, see verify.js.
@@ -143,6 +157,9 @@ async function checkRegion(regionId, now, held) {
 
   const { temporary, fresh: freshTemporary, sources } = await checkTemporary(region, prev, now);
 
+  const onEpic = [...live, ...recent].filter((g) => g.store === 'epic').map((g) => g.title);
+  const extra = await checkExtra(region, prev, onEpic, now);
+
   const feed = {
     region: regionId,
     regionName: region.name,
@@ -152,9 +169,10 @@ async function checkRegion(regionId, now, held) {
     recent,
     temporary,
     sources,
+    extra,
   };
   // Only write when the games changed, so the repo gets a commit only when there is news.
-  const changed = !prev || JSON.stringify([prev.live, prev.recent, prev.temporary, prev.sources]) !== JSON.stringify([live, recent, temporary, sources]);
+  const changed = !prev || JSON.stringify([prev.live, prev.recent, prev.temporary, prev.sources, prev.extra]) !== JSON.stringify([live, recent, temporary, sources, extra]);
   if (!changed) feed.updatedAt = prev.updatedAt;
   if (!dryRun && changed) await writeFile(path, JSON.stringify(feed, null, 2) + '\n');
 

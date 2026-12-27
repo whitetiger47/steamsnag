@@ -1,6 +1,8 @@
 // Shows today's free games from the same feed the app reads.
 const FEED = 'https://raw.githubusercontent.com/whitetiger47/steamsnag/main/feed';
 const STORES = { steam: 'Steam', epic: 'Epic', gog: 'GOG' };
+const PLANS = { pc: 'PC', essential: 'Essential', premium: 'Premium', ultimate: 'Ultimate' };
+const MEMBER_MAX = 6; // per membership; the app has the rest
 // The same regions as checker/src/regions.js.
 const REGIONS = { us: 'United States', gb: 'United Kingdom', eu: 'Europe', ca: 'Canada', au: 'Australia', in: 'India' };
 const EURO = 'AT BE HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES'.split(' ');
@@ -43,7 +45,31 @@ const isWeb = (url) => /^https:\/\//.test(url ?? '');
 // Epic's originals can be several megabytes; it serves smaller ones on request.
 const smaller = (url) => (/^https:\/\/cdn1\.epicgames\.com\//.test(url) && !url.includes('?') ? `${url}?w=640&h=360&resize=1` : url);
 
-function card(game) {
+// A free game.
+function freeCard(game) {
+  const store = STORES[game.store] ?? game.store;
+  const from = el('small', '', game.kind === 'dlc' ? `${store}, for ${game.baseGame?.trim() || 'another game'}` : store);
+  if (game.originalPrice) {
+    const price = el('s', '', game.originalPrice);
+    price.setAttribute('aria-label', `usually ${game.originalPrice}`);
+    from.append(', ', price);
+  }
+  return card(game, from, ending(game));
+}
+
+function ending(game) {
+  if (!game.endsAt) return el('strong', '', 'Limited time');
+  const left = new Date(game.endsAt) - Date.now();
+  // Extra games end at an unknown hour of their last day, so name the last full day instead of counting hours.
+  const lastDay = () => new Date(new Date(game.endsAt) - 1).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  return el('strong', left < DAY ? 'urgent' : '', game.id.startsWith('extra:') ? `Until ${lastDay()}` : timeLeft(left));
+}
+
+// Prime games are kept, but claimed on another store. Game Pass games come with the plans that include them.
+const primeCard = (game) => card(game, el('small', '', game.claimedOn ? `Kept on ${game.claimedOn}` : 'Amazon Luna'), ending(game));
+const passCard = (game) => card(game, el('small', '', game.devices?.includes('console') ? 'PC and console' : 'PC'), el('strong', '', `Plans: ${game.plans.map((p) => PLANS[p] ?? p).join(', ')}`));
+
+function card(game, from, ends) {
   const link = el('a', 'game');
   if (isWeb(game.url)) link.href = game.url;
 
@@ -57,16 +83,6 @@ function card(game) {
     art.append(img);
   }
 
-  const store = STORES[game.store] ?? game.store;
-  const from = el('small', '', game.kind === 'dlc' ? `${store}, for ${game.baseGame?.trim() || 'another game'}` : store);
-  if (game.originalPrice) {
-    const price = el('s', '', game.originalPrice);
-    price.setAttribute('aria-label', `usually ${game.originalPrice}`);
-    from.append(', ', price);
-  }
-
-  const left = game.endsAt ? new Date(game.endsAt) - Date.now() : null;
-  const ends = el('strong', left !== null && left < DAY ? 'urgent' : '', left === null ? 'Limited time' : timeLeft(left));
   link.append(art, el('h3', '', game.title), from, ends);
 
   const item = el('li');
@@ -77,11 +93,12 @@ function card(game) {
 // "2 games to claim, worth $41.98"
 function worth(live, currency) {
   if (!live.length) return '';
-  const cents = live.reduce((sum, game) => sum + (game.originalCents ?? NaN), 0);
+  const priced = live.filter((game) => game.originalCents && game.currency === currency);
+  const cents = priced.reduce((sum, game) => sum + game.originalCents, 0);
   const count = `${live.length} ${live.length === 1 ? 'game' : 'games'} to claim`;
   if (!cents || !currency) return count;
   const total = new Intl.NumberFormat('en', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', trailingZeroDisplay: 'stripIfInteger' }).format(cents / 100);
-  return `${count}, worth ${total}`;
+  return `${count}, worth ${priced.length < live.length ? 'at least ' : ''}${total}`;
 }
 
 function checked(live) {
@@ -105,6 +122,18 @@ function hang(live, recent) {
   art.src = smaller(game.image);
 }
 
+// Not free for everyone, so these stay apart from the free games and out of the total.
+function showMembers(games) {
+  const prime = games.filter((g) => g.store === 'luna').slice(0, MEMBER_MAX);
+  // "gamepass" means PC Game Pass has it. The rest is for consoles only.
+  const pass = games.filter((g) => g.store === 'gamepass' && g.kind !== 'dlc' && g.plans).slice(0, MEMBER_MAX);
+  $('prime-list').replaceChildren(...prime.map(primeCard));
+  $('pass-list').replaceChildren(...pass.map(passCard));
+  $('prime').hidden = !prime.length;
+  $('pass').hidden = !pass.length;
+  $('members').hidden = !prime.length && !pass.length;
+}
+
 let latest = 0;
 async function show(region) {
   const request = ++latest; // so a slow answer can't replace a newer choice
@@ -115,22 +144,24 @@ async function show(region) {
     const feed = await res.json();
     if (request !== latest) return;
     const end = (g) => (g.endsAt ? new Date(g.endsAt).getTime() : Infinity);
-    const live = feed.live
-      .filter((g) => end(g) > Date.now())
-      .sort((a, b) => (end(a) === end(b) ? 0 : end(a) - end(b)));
-    const games = live.filter((g) => g.kind !== 'dlc');
+    const current = (list) => (list ?? []).filter((g) => end(g) > Date.now()).sort((a, b) => (end(a) === end(b) ? 0 : end(a) - end(b)));
+    const live = current(feed.live);
+    const extra = current(feed.extra);
+    const games = [...live.filter((g) => g.kind !== 'dlc'), ...extra];
     const addOns = live.filter((g) => g.kind === 'dlc');
-    $('games').replaceChildren(...games.map(card));
+    $('games').replaceChildren(...games.map(freeCard));
     $('none').hidden = games.length > 0;
-    $('addon-list').replaceChildren(...addOns.map(card));
+    $('addon-list').replaceChildren(...addOns.map(freeCard));
     $('addons').hidden = !addOns.length;
+    $('credit').hidden = !extra.length;
     $('worth').textContent = worth(games, feed.currency);
+    showMembers(current(feed.temporary));
     hang(live, feed.recent ?? []);
     $('status').textContent = checked(live);
   } catch {
     if (request !== latest) return;
     $('games').replaceChildren();
-    $('none').hidden = $('addons').hidden = true;
+    $('none').hidden = $('addons').hidden = $('credit').hidden = $('members').hidden = true;
     $('worth').textContent = '';
     $('status').textContent = 'Couldn’t load today’s games. Check your connection and reload the page.';
   }
