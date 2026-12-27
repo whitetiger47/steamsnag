@@ -1,0 +1,62 @@
+name: Build for Google Play
+
+# Makes the .aab file that Google Play wants. Nothing is published: download "play" from the finished run and upload it
+# in Play Console. This version has no Update button, because Play apps may only be updated by Play.
+# Needs the EXPO_TOKEN secret, like Build app.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency: build-play
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+      - name: Build
+        working-directory: app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::error::Add the EXPO_TOKEN secret first"; exit 1; fi
+          mkdir -p ~/.gradle
+          echo "org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g" >> ~/.gradle/gradle.properties
+          npx --yes eas-cli@28.5.0 build --local --platform android --profile play --non-interactive --output "$GITHUB_WORKSPACE/SteamSnag.aab"
+      - name: Check the file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The settings the app was built with, saved inside it.
+          unzip -p SteamSnag.aab base/assets/app.config > config.json
+          want=$(node -p "require('./app/app.config.js').expo.version")
+          jq -e --arg v "$want" '.version == $v and .android.package == "com.steamsnag.app" and .extra.playStore == true and (.extra.feedBaseUrl | startswith("https://"))' config.json > /dev/null || { echo "::error::Not a Google Play build of SteamSnag $want"; jq '{version, android, extra}' config.json; exit 1; }
+          # Same key as the website's version, so people can move from one to the other without losing their library.
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          gh release download --pattern SteamSnag.apk --output released.apk
+          hex() { grep -m1 -oiE 'SHA-?256( digest)?: .*' | sed 's/^[^:]*: *//' | tr -d ': \r' | tr 'A-F' 'a-f'; }
+          new=$(keytool -printcert -jarfile SteamSnag.aab | hex)
+          old=$("${tools}apksigner" verify --print-certs released.apk | hex)
+          echo "New: $new"; echo "Old: $old"
+          if [ -z "$new" ] || [ "$new" != "$old" ]; then echo "::error::Signed with a different key than the released app"; exit 1; fi
+          sha256sum SteamSnag.aab
+      - uses: actions/upload-artifact@v7
+        with:
+          name: play
+          path: SteamSnag.aab
+          retention-days: 14

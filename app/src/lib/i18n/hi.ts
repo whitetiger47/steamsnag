@@ -168,6 +168,8 @@ export const hi: Strings = {
   about: (version) => `SteamSnag ${version} · न अकाउंट, न विज्ञापन`,
   countNote: 'ऐप खोलने पर आज की गिनती में एक गुमनाम विज़िट जुड़ती है।',
   notificationSettings: 'नोटिफ़िकेशन सेटिंग',
+  privacyPolicy: 'प्राइवेसी पॉलिसी',
+  independent: 'SteamSnag एक स्वतंत्र ऐप है। इसे Valve, Epic Games, GOG, Microsoft या Amazon ने न बनाया है, न समर्थन दिया है।',
   regions: { us: 'अमेरिका', gb: 'यूनाइटेड किंगडम', eu: 'यूरोप', ca: 'कनाडा', au: 'ऑस्ट्रेलिया', in: 'भारत' },
 
   updateOut: (version) => `SteamSnag ${version} आ गया है`,

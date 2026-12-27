@@ -1,7 +1,7 @@
 {
   "cli": {
     "version": ">= 16.0.0",
-    "appVersionSource": "remote"
+    "appVersionSource": "local"
   },
   "build": {
     "preview": {
@@ -11,9 +11,11 @@
         "EXPO_PUBLIC_FEED_BASE_URL": "https://raw.githubusercontent.com/whitetiger47/steamsnag/main/feed"
       }
     },
-    "production": {
-      "autoIncrement": true,
+    "play": {
+      "distribution": "store",
+      "android": { "buildType": "app-bundle" },
       "env": {
+        "PLAY_STORE": "1",
         "EXPO_PUBLIC_FEED_BASE_URL": "https://raw.githubusercontent.com/whitetiger47/steamsnag/main/feed"
       }
     }

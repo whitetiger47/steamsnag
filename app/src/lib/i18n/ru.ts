@@ -176,6 +176,8 @@ export const ru: Strings = {
   about: (version) => `SteamSnag ${version} · Без аккаунта и рекламы`,
   countNote: 'Открытие приложения добавляет одно анонимное посещение за сегодня.',
   notificationSettings: 'Настройки уведомлений',
+  privacyPolicy: 'Политика конфиденциальности',
+  independent: 'SteamSnag — независимое приложение. Оно не создано и не одобрено Valve, Epic Games, GOG, Microsoft или Amazon.',
   regions: { us: 'США', gb: 'Великобритания', eu: 'Европа', ca: 'Канада', au: 'Австралия', in: 'Индия' },
 
   updateOut: (version) => `Вышла версия SteamSnag ${version}`,

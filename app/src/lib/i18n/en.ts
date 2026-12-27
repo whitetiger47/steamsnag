@@ -179,6 +179,8 @@ export const en = {
   about: (version: string) => `SteamSnag ${version} · No account, no ads`,
   countNote: "Opening the app adds one anonymous visit to today's count.",
   notificationSettings: 'Notification settings',
+  privacyPolicy: 'Privacy policy',
+  independent: "SteamSnag is an independent app. It isn't made or endorsed by Valve, Epic Games, GOG, Microsoft or Amazon.",
   regions: { us: 'United States', gb: 'United Kingdom', eu: 'Europe', ca: 'Canada', au: 'Australia', in: 'India' } as Record<string, string>,
 
   // Updates

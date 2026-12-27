@@ -42,3 +42,6 @@ example
 /ios
 /android
 
+# The signing key and its passwords, when downloaded with "eas credentials"
+credentials.json
+credentials/

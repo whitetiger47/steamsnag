@@ -5,7 +5,8 @@ import { Linking, Platform } from 'react-native';
 import { getJson, usingSampleFeed } from './feed';
 
 // "A new version is out": the Release app workflow writes feed/app.json after it publishes a version.
-// Only for copies installed from steamsnag.app. Turn this off in Play Store builds, which update by themselves.
+// Only for copies installed from steamsnag.app. Google Play updates its own and forbids doing it any other way.
+const FROM_PLAY = Constants.expoConfig?.extra?.playStore === true;
 const RELEASES = 'https://github.com/whitetiger47/steamsnag/releases/download';
 const HIDDEN_KEY = 'update-hidden';
 
@@ -22,7 +23,7 @@ export function isNewer(a: string, b: string) {
 }
 
 export async function loadUpdate(): Promise<AppUpdate | null> {
-  if (Platform.OS === 'ios' || usingSampleFeed) return null;
+  if (FROM_PLAY || Platform.OS === 'ios' || usingSampleFeed) return null;
   const { version, notes } = await getJson<{ version?: string; notes?: string }>('app.json');
   // The version goes into the download link, so accept nothing but numbers.
   if (!version || !/^\d+\.\d+\.\d+$/.test(version) || !isNewer(version, APP_VERSION)) return null;

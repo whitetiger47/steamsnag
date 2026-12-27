@@ -20,6 +20,7 @@ GitHub Actions (every 30 min)          Your phone
 | `feed/` | The checker's output: one JSON file per region, read by the app |
 | `.github/workflows/` | Runs the checker every 30 minutes and saves the feed |
 | `app/` | The Expo (React Native) app, "Obsidian glass" design |
+| `store/` | Google Play text, pictures, form answers and launch steps |
 | `site/` | The download page and privacy policy, plain HTML, live at https://steamsnag.app |
 
 ## Try it right now (no setup)
@@ -63,7 +64,7 @@ In the repository: **Settings → Actions → General → Workflow permissions �
 
 ### 3. Point the app at your feed
 
-In `app/eas.json`, replace `YOUR_GITHUB_NAME/YOUR_REPO` in both places.
+In `app/eas.json`, replace `whitetiger47/steamsnag` in both places.
 For local runs, set the same URL instead:
 
 ```powershell
@@ -109,6 +110,12 @@ Its Download button opens the newest GitHub release.
    It needs the `EXPO_TOKEN` repository secret, an access token from expo.dev.
 3. Run **Actions → Release app** with the version and what's new. The Download button then serves it, and `feed/app.json`
    makes copies from 1.2.0 on show "SteamSnag X is out" with an Update button (`app/src/lib/update.ts`).
+
+### 8. Google Play
+
+**Actions → Build for Google Play** makes the `.aab` file Play wants, from the `play` profile in `app/eas.json`. That profile
+sets `PLAY_STORE=1`, which removes the Update button because Play only allows updates through Play. The store text, pictures,
+form answers and launch steps are in `store/`. Raise `version` before every upload: Play refuses a version number twice.
 
 ## How it works
 

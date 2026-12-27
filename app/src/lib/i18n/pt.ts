@@ -170,6 +170,8 @@ export const pt: Strings = {
   about: (version) => `SteamSnag ${version} · Sem conta, sem anúncios`,
   countNote: 'Abrir o app soma uma visita anônima à contagem de hoje.',
   notificationSettings: 'Configurações de notificação',
+  privacyPolicy: 'Política de privacidade',
+  independent: 'O SteamSnag é um app independente. Não é feito nem endossado pela Valve, Epic Games, GOG, Microsoft ou Amazon.',
   regions: { us: 'Estados Unidos', gb: 'Reino Unido', eu: 'Europa', ca: 'Canadá', au: 'Austrália', in: 'Índia' },
 
   updateOut: (version) => `Saiu o SteamSnag ${version}`,

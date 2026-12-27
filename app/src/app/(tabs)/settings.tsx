@@ -19,6 +19,7 @@ import { addWidget, canAddWidgets, WIDGETS } from '@/widgets';
 const STORES: StoreId[] = ['steam', 'epic', 'gog'];
 // Empty until there is a server; the row stays hidden until then. Set it in app.config.js.
 const DISCORD_URL = Constants.expoConfig?.extra?.discordUrl as string | undefined;
+const PRIVACY_URL = Constants.expoConfig?.extra?.privacyUrl as string;
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
@@ -171,6 +172,10 @@ export default function SettingsScreen() {
           {t.notificationSettings}
         </Text>
       ) : null}
+      <Text accessibilityRole="link" style={styles.aboutLink} onPress={() => Linking.openURL(PRIVACY_URL).catch(() => {})}>
+        {t.privacyPolicy}
+      </Text>
+      <Text style={[styles.about, { marginTop: 14, lineHeight: 17 }]}>{t.independent}</Text>
     </ScrollView>
   );
 }
