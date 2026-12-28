@@ -2,7 +2,7 @@
   "region": "gb",
   "regionName": "United Kingdom",
   "currency": "GBP",
-  "updatedAt": "2026-12-28T16:30:27.281Z",
+  "updatedAt": "2026-12-28T17:03:51.591Z",
   "live": [
     {
       "id": "epic:a531d855e14041518358f2d1f743adde",
@@ -20,22 +20,6 @@
       "endsAt": "2026-12-29T16:00:00.000Z",
       "priceFrom": "steam",
       "firstSeen": "2026-12-28T16:30:27.281Z"
-    },
-    {
-      "id": "steam:5557680",
-      "store": "steam",
-      "title": "Avatar Legends: The Fighting Game - Tagah Character Pack",
-      "kind": "dlc",
-      "baseGame": "Avatar Legends: The Fighting Game",
-      "description": "A disciple of Avatar Sonam, Tagah evokes a bygone era with his airbending. Using powerful, long-forgotten techniques, Tagah is a solid powerhouse who commands the skies and dominates on the ground with an agile and precise bending style.",
-      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5557680/347e3ee36dd381a82a52a7e00eadc27d3462d88e/header.jpg?t=1797908661",
-      "url": "https://store.steampowered.com/app/5557680/",
-      "originalPrice": "£5.79",
-      "originalCents": 579,
-      "currency": "GBP",
-      "endsAt": "2026-12-28T17:00:00.000Z",
-      "poster": null,
-      "firstSeen": "2026-12-21T18:02:07.519Z"
     },
     {
       "id": "steam:222621",
@@ -71,6 +55,23 @@
     }
   ],
   "recent": [
+    {
+      "id": "steam:5557680",
+      "store": "steam",
+      "title": "Avatar Legends: The Fighting Game - Tagah Character Pack",
+      "kind": "dlc",
+      "baseGame": "Avatar Legends: The Fighting Game",
+      "description": "A disciple of Avatar Sonam, Tagah evokes a bygone era with his airbending. Using powerful, long-forgotten techniques, Tagah is a solid powerhouse who commands the skies and dominates on the ground with an agile and precise bending style.",
+      "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5557680/347e3ee36dd381a82a52a7e00eadc27d3462d88e/header.jpg?t=1797908661",
+      "url": "https://store.steampowered.com/app/5557680/",
+      "originalPrice": "£5.79",
+      "originalCents": 579,
+      "currency": "GBP",
+      "endsAt": "2026-12-28T17:00:00.000Z",
+      "poster": null,
+      "firstSeen": "2026-12-21T18:02:07.519Z",
+      "endedAt": "2026-12-28T17:00:00.000Z"
+    },
     {
       "id": "epic:c44e9c5a41fd409baca8acb28887ecd8",
       "store": "epic",
