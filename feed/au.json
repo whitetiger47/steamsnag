@@ -2,7 +2,7 @@
   "region": "au",
   "regionName": "Australia",
   "currency": "AUD",
-  "updatedAt": "2026-12-27T23:53:13.444Z",
+  "updatedAt": "2026-12-28T00:24:24.753Z",
   "live": [
     {
       "id": "gog:1207659803",
@@ -1231,25 +1231,6 @@
       "endsAt": "2027-01-08T00:00:00.000Z",
       "originalPrice": "A$8.79",
       "originalCents": 879,
-      "currency": "AUD",
-      "priceFrom": "steam",
-      "firstSeen": "2026-12-23T11:13:08.317Z"
-    },
-    {
-      "id": "luna:5e2bfe23-c415-4cce-8634-ab6aa1ed76ae",
-      "store": "luna",
-      "temporary": true,
-      "title": "Arcadia Fallen",
-      "kind": "game",
-      "baseGame": null,
-      "description": "When a young alchemist apprentice is unwillingly bound to an illegal spirit, they suddenly find themselves tied up in a war between humanity and magic, and must join a group of unlikely heroes to escape their own doom, hopefully saving the world along the way.",
-      "image": "https://m.media-amazon.com/images/I/715omrthEkL._FMwebp_.jpg",
-      "poster": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174640/library_600x900.jpg?t=1776768977",
-      "claimedOn": "Amazon Games",
-      "url": "https://luna.amazon.com/claims/arcadia-fallen-aga/dp/amzn1.pg.item.5e2bfe23-c415-4cce-8634-ab6aa1ed76ae",
-      "endsAt": "2026-12-28T00:00:00.000Z",
-      "originalPrice": "A$35.95",
-      "originalCents": 3595,
       "currency": "AUD",
       "priceFrom": "steam",
       "firstSeen": "2026-12-23T11:13:08.317Z"
