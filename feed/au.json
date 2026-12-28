@@ -2,24 +2,8 @@
   "region": "au",
   "regionName": "Australia",
   "currency": "AUD",
-  "updatedAt": "2026-12-28T00:24:24.753Z",
+  "updatedAt": "2026-12-28T14:26:26.133Z",
   "live": [
-    {
-      "id": "gog:1207659803",
-      "store": "gog",
-      "title": "Memoria",
-      "kind": "game",
-      "baseGame": null,
-      "description": null,
-      "image": "https://images.gog-statics.com/8cd8ee0340dc6ef06126ad97dadeb91206fde33fadc1371f26fe917c1e76d3e3.png",
-      "poster": "https://images.gog-statics.com/7c75d563b0f0c7da743a8ca199b3401e185a37a2ad0902b30ba36177a8f02e2f.jpg",
-      "url": "https://www.gog.com/en#giveaway",
-      "originalPrice": "A$30.25",
-      "originalCents": 3025,
-      "currency": "AUD",
-      "endsAt": "2026-12-28T14:00:59.000Z",
-      "firstSeen": "2026-12-27T16:47:01.560Z"
-    },
     {
       "id": "epic:c44e9c5a41fd409baca8acb28887ecd8",
       "store": "epic",
@@ -87,6 +71,23 @@
     }
   ],
   "recent": [
+    {
+      "id": "gog:1207659803",
+      "store": "gog",
+      "title": "Memoria",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://images.gog-statics.com/8cd8ee0340dc6ef06126ad97dadeb91206fde33fadc1371f26fe917c1e76d3e3.png",
+      "poster": "https://images.gog-statics.com/7c75d563b0f0c7da743a8ca199b3401e185a37a2ad0902b30ba36177a8f02e2f.jpg",
+      "url": "https://www.gog.com/en#giveaway",
+      "originalPrice": "A$30.25",
+      "originalCents": 3025,
+      "currency": "AUD",
+      "endsAt": "2026-12-28T14:00:59.000Z",
+      "firstSeen": "2026-12-27T16:47:01.560Z",
+      "endedAt": "2026-12-28T14:00:59.000Z"
+    },
     {
       "id": "epic:a8e2ea044b3940f5ac72d4a6b287f3b4",
       "store": "epic",
