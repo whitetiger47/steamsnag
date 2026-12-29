@@ -2,7 +2,7 @@
   "region": "in",
   "regionName": "India",
   "currency": "INR",
-  "updatedAt": "2026-12-28T17:03:51.591Z",
+  "updatedAt": "2026-12-29T00:21:58.211Z",
   "live": [
     {
       "id": "epic:a531d855e14041518358f2d1f743adde",
@@ -1377,21 +1377,6 @@
       "image": "https://www.gamerpower.com/offers/1b/69cafab460c8e.jpg",
       "endsAt": "2027-01-02T00:00:00.000Z",
       "url": "https://store.epicgames.com/en-US/p/together-after-dark-fa0ce0",
-      "originalPrice": null,
-      "originalCents": 0,
-      "currency": "INR",
-      "firstSeen": "2026-12-27T16:47:01.560Z"
-    },
-    {
-      "id": "extra:3915",
-      "store": "epic",
-      "title": "The Seven Enchantments",
-      "kind": "game",
-      "baseGame": null,
-      "description": null,
-      "image": "https://www.gamerpower.com/offers/1b/6b2ee6f83ade8.jpg",
-      "endsAt": "2026-12-29T00:00:00.000Z",
-      "url": "https://store.epicgames.com/p/the-seven-enchantments-374db8",
       "originalPrice": null,
       "originalCents": 0,
       "currency": "INR",
