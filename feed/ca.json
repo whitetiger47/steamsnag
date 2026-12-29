@@ -2,7 +2,7 @@
   "region": "ca",
   "regionName": "Canada",
   "currency": "CAD",
-  "updatedAt": "2026-12-29T16:16:25.123Z",
+  "updatedAt": "2026-12-29T19:24:01.939Z",
   "live": [
     {
       "id": "epic:6530149f2d574e2a923fe059027e1473",
@@ -1384,6 +1384,24 @@
       "currency": "CAD",
       "priceFrom": "steam",
       "firstSeen": "2026-12-23T11:13:08.317Z"
+    },
+    {
+      "id": "luna:565cd1f5-0c9e-4c0a-94bc-24e6992e2cb9",
+      "store": "luna",
+      "temporary": true,
+      "title": "Construction Simulator 3",
+      "kind": "game",
+      "baseGame": null,
+      "description": "Construction Simulator 3 returns to Europe! Discover an idyllic European town in the sequel to the popular Construction Simulator 2 and Construction Simulator 2014 with officially licensed vehicles by famous brands: Caterpillar, Liebherr, CASE, Bobcat, Palfinger, STILL, MAN, ATLAS, Bell, BOMAG, WIRTGEN GmbH, JOSEPH VÖGELE AG, HAMM AG and MEILLER Kipper. Take on diverse and challenging contracts. Build and repair roads and houses. Shape the skyline of your city and expand your vehicle fleet. Explore a completely new map and unlock new contracts and vehicles with your growing company.",
+      "image": "https://m.media-amazon.com/images/I/61+LpQgABjL._FMwebp_.jpg",
+      "poster": null,
+      "claimedOn": "GOG",
+      "url": "https://luna.amazon.com/claims/construction-simulator-3-gog/dp/amzn1.pg.item.565cd1f5-0c9e-4c0a-94bc-24e6992e2cb9",
+      "endsAt": "2027-02-01T00:00:00.000Z",
+      "originalPrice": null,
+      "originalCents": 0,
+      "currency": "CAD",
+      "firstSeen": "2026-12-29T19:24:01.939Z"
     }
   ],
   "sources": [
