@@ -2,7 +2,7 @@
   "region": "au",
   "regionName": "Australia",
   "currency": "AUD",
-  "updatedAt": "2026-12-29T19:24:01.939Z",
+  "updatedAt": "2026-12-30T14:09:52.093Z",
   "live": [
     {
       "id": "epic:6530149f2d574e2a923fe059027e1473",
@@ -20,6 +20,22 @@
       "endsAt": "2026-12-30T16:00:00.000Z",
       "priceFrom": "steam",
       "firstSeen": "2026-12-29T16:16:25.123Z"
+    },
+    {
+      "id": "gog:1434460532",
+      "store": "gog",
+      "title": "Anna's Quest",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://images.gog-statics.com/248fcfe9a1e4070de8ea98353f10330d9e6037fa915c775455ee2e53f276f4b2.png",
+      "poster": "https://images.gog-statics.com/4f15c1927dc261c73a9788842bff0ad83e62932df43b4d7c999b907538757369.jpg",
+      "url": "https://www.gog.com/en#giveaway",
+      "originalPrice": "A$29.95",
+      "originalCents": 2995,
+      "currency": "AUD",
+      "endsAt": "2027-01-02T14:00:59.000Z",
+      "firstSeen": "2026-12-30T14:09:52.093Z"
     },
     {
       "id": "steam:222621",
