@@ -2,24 +2,24 @@
   "region": "gb",
   "regionName": "United Kingdom",
   "currency": "GBP",
-  "updatedAt": "2026-12-31T00:13:51.163Z",
+  "updatedAt": "2026-12-31T16:13:11.652Z",
   "live": [
     {
-      "id": "epic:59e442a7230d4f5ea04d51c79d4eda1e",
+      "id": "epic:bc46e442de0b4d2aaf317a947e1c0ce1",
       "store": "epic",
-      "title": "Another Crab's Treasure",
+      "title": "PAYDAY 3",
       "kind": "game",
       "baseGame": null,
       "description": null,
-      "image": "https://cdn1.epicgames.com/spt-assets/5511fb078e7a4e948cb979268b3628e3/another-crabs-treasure-18jae.jpg",
-      "poster": "https://cdn1.epicgames.com/spt-assets/5511fb078e7a4e948cb979268b3628e3/another-crabs-treasure-1n70t.jpg?w=480&h=640&resize=1",
-      "url": "https://store.epicgames.com/p/another-crabs-treasure-643c46",
-      "originalPrice": "£26.99",
-      "originalCents": 2699,
+      "image": "https://cdn1.epicgames.com/spt-assets/9e95cc2275034ed6b2e3786f8d50110e/payday-3-xcwwt.jpg",
+      "poster": "https://cdn1.epicgames.com/spt-assets/9e95cc2275034ed6b2e3786f8d50110e/payday-3-1vuqg.jpg?w=480&h=640&resize=1",
+      "url": "https://store.epicgames.com/p/payday-3",
+      "originalPrice": "£23.99",
+      "originalCents": 2399,
       "currency": "GBP",
-      "endsAt": "2026-12-31T16:00:00.000Z",
+      "endsAt": "2027-01-07T16:00:00.000Z",
       "priceFrom": "steam",
-      "firstSeen": "2026-12-30T16:11:14.160Z"
+      "firstSeen": "2026-12-31T16:13:11.652Z"
     },
     {
       "id": "gog:1434460532",
@@ -71,6 +71,24 @@
     }
   ],
   "recent": [
+    {
+      "id": "epic:59e442a7230d4f5ea04d51c79d4eda1e",
+      "store": "epic",
+      "title": "Another Crab's Treasure",
+      "kind": "game",
+      "baseGame": null,
+      "description": null,
+      "image": "https://cdn1.epicgames.com/spt-assets/5511fb078e7a4e948cb979268b3628e3/another-crabs-treasure-18jae.jpg",
+      "poster": "https://cdn1.epicgames.com/spt-assets/5511fb078e7a4e948cb979268b3628e3/another-crabs-treasure-1n70t.jpg?w=480&h=640&resize=1",
+      "url": "https://store.epicgames.com/p/another-crabs-treasure-643c46",
+      "originalPrice": "£26.99",
+      "originalCents": 2699,
+      "currency": "GBP",
+      "endsAt": "2026-12-31T16:00:00.000Z",
+      "priceFrom": "steam",
+      "firstSeen": "2026-12-30T16:11:14.160Z",
+      "endedAt": "2026-12-31T16:00:00.000Z"
+    },
     {
       "id": "epic:6530149f2d574e2a923fe059027e1473",
       "store": "epic",
