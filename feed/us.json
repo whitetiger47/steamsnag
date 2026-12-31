@@ -2,7 +2,7 @@
   "region": "us",
   "regionName": "United States",
   "currency": "USD",
-  "updatedAt": "2026-12-30T16:11:14.160Z",
+  "updatedAt": "2026-12-31T00:13:51.163Z",
   "live": [
     {
       "id": "epic:59e442a7230d4f5ea04d51c79d4eda1e",
@@ -1487,21 +1487,6 @@
       "url": "https://store.epicgames.com/p/courier-of-the-dead-a4dcd9",
       "originalPrice": "$6.99",
       "originalCents": 699,
-      "currency": "USD",
-      "firstSeen": "2026-12-27T16:47:01.560Z"
-    },
-    {
-      "id": "extra:3886",
-      "store": "epic",
-      "title": "Bunnyhop",
-      "kind": "game",
-      "baseGame": null,
-      "description": null,
-      "image": "https://www.gamerpower.com/offers/1b/6b207153c5fa5.jpg",
-      "endsAt": "2026-12-31T00:00:00.000Z",
-      "url": "https://store.epicgames.com/p/bunnyhop-a179fb",
-      "originalPrice": "$4.99",
-      "originalCents": 499,
       "currency": "USD",
       "firstSeen": "2026-12-27T16:47:01.560Z"
     },
