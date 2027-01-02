@@ -2,7 +2,7 @@
   "region": "au",
   "regionName": "Australia",
   "currency": "AUD",
-  "updatedAt": "2026-12-31T16:13:11.652Z",
+  "updatedAt": "2027-01-02T00:15:35.581Z",
   "live": [
     {
       "id": "epic:bc46e442de0b4d2aaf317a947e1c0ce1",
@@ -1460,21 +1460,6 @@
       "originalCents": 0,
       "currency": "AUD",
       "firstSeen": "2026-12-27T23:53:13.444Z"
-    },
-    {
-      "id": "extra:3555",
-      "store": "epic",
-      "title": "Together After Dark",
-      "kind": "game",
-      "baseGame": null,
-      "description": null,
-      "image": "https://www.gamerpower.com/offers/1b/69cafab460c8e.jpg",
-      "endsAt": "2027-01-02T00:00:00.000Z",
-      "url": "https://store.epicgames.com/en-US/p/together-after-dark-fa0ce0",
-      "originalPrice": null,
-      "originalCents": 0,
-      "currency": "AUD",
-      "firstSeen": "2026-12-27T16:47:01.560Z"
     },
     {
       "id": "extra:3887",
